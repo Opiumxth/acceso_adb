@@ -754,6 +754,155 @@ exception
 end r_accesos_bitacora;
 /
 
+-- r_estudiantes_superan_su_asistencia
+-- Que hace: estudiantes que en los ultimos N dias superan SU PROPIO porcentaje de asistencia anterior en la misma seccion.
+-- Logica: separa las sesiones cerradas en dos tramos (antes y reciente), compara ambos promedios y ordena la mejora con RANK().
+create or replace procedure r_estudiantes_superan_su_asistencia (
+    p_dias       in  number,
+    p_id_seccion in  number,
+    o_cursor     out sys_refcursor
+) is
+    v_dias  number;
+    v_n     number;
+    v_desf  number;
+    v_corte timestamp;
+begin
+    v_dias := nvl(p_dias, 21);
+    if v_dias < 1 or v_dias > 365 or v_dias <> trunc(v_dias) then
+        raise_application_error(-20001, 'Los dias deben ser un entero entre 1 y 365');
+    end if;
+    if p_id_seccion is not null then
+        select count(*) into v_n from secciones where id_seccion = p_id_seccion;
+        if v_n = 0 then
+            raise_application_error(-20002, 'La seccion ' || p_id_seccion || ' no existe');
+        end if;
+    end if;
+    -- el tramo reciente empieza a la medianoche local de hace N dias
+    v_desf  := f_desfase;
+    v_corte := cast(trunc(sysdate - v_desf) - v_dias + v_desf as timestamp);
+
+    open o_cursor for
+        with marcas as (
+            select s.id_seccion,
+                   a.id_estudiante,
+                   case when s.hora_inicio >= v_corte then 1 else 0 end         as reciente,
+                   case when a.estado in ('presente', 'tardanza') then 100
+                        else 0 end                                             as puntos
+              from asistencias a
+              join sesiones s on s.id_sesion = a.id_sesion
+             where s.estado = 'cerrada'
+               and (p_id_seccion is null or s.id_seccion = p_id_seccion)
+        ),
+        comparacion as (
+            select id_seccion,
+                   id_estudiante,
+                   count(case when reciente = 0 then 1 end)          as sesiones_antes,
+                   avg(case when reciente = 0 then puntos end)       as pct_antes,
+                   count(case when reciente = 1 then 1 end)          as sesiones_recientes,
+                   avg(case when reciente = 1 then puntos end)       as pct_reciente
+              from marcas
+             group by id_seccion, id_estudiante
+        )
+        select rank() over (order by x.pct_reciente - x.pct_antes desc) as puesto,
+               p.codigo,
+               p.nombre,
+               e.nombre                                   as escuela,
+               es.ciclo,
+               c.codigo                                   as curso,
+               sec.grupo,
+               x.sesiones_antes,
+               round(x.pct_antes, 1)                      as pct_antes,
+               x.sesiones_recientes,
+               round(x.pct_reciente, 1)                   as pct_reciente,
+               round(x.pct_reciente - x.pct_antes, 1)     as mejora,
+               i.estado                                   as estado_inscripcion
+          from comparacion x
+          join inscripciones i  on i.id_seccion = x.id_seccion
+                               and i.id_estudiante = x.id_estudiante
+          join personas p       on p.id_persona = x.id_estudiante
+          join estudiantes es   on es.id_estudiante = x.id_estudiante
+          join escuelas e       on e.id_escuela = es.id_escuela
+          join secciones sec    on sec.id_seccion = x.id_seccion
+          join cursos c         on c.id_curso = sec.id_curso
+         -- si falta un tramo, el promedio es nulo y la fila no pasa
+         where x.pct_reciente > x.pct_antes
+         order by puesto, p.codigo, c.codigo;
+exception
+    when others then
+        if sqlcode between -20999 and -20000 then
+            raise;
+        end if;
+        raise_application_error(-20099, 'r_estudiantes_superan_su_asistencia: ' || sqlerrm);
+end r_estudiantes_superan_su_asistencia;
+/
+
+-- r_secciones_superan_su_historial
+-- Que hace: secciones cuyo porcentaje de asistencia en los ultimos N dias supera al de SU PROPIO historial anterior.
+-- Logica: promedia las asistencias de cada seccion en los dos tramos y muestra curso, docente, aula y la mejora.
+create or replace procedure r_secciones_superan_su_historial (
+    p_dias   in  number,
+    o_cursor out sys_refcursor
+) is
+    v_dias  number;
+    v_desf  number;
+    v_corte timestamp;
+begin
+    v_dias := nvl(p_dias, 21);
+    if v_dias < 1 or v_dias > 365 or v_dias <> trunc(v_dias) then
+        raise_application_error(-20001, 'Los dias deben ser un entero entre 1 y 365');
+    end if;
+    v_desf  := f_desfase;
+    v_corte := cast(trunc(sysdate - v_desf) - v_dias + v_desf as timestamp);
+
+    open o_cursor for
+        with marcas as (
+            select s.id_seccion,
+                   s.id_sesion,
+                   case when s.hora_inicio >= v_corte then 1 else 0 end         as reciente,
+                   case when a.estado in ('presente', 'tardanza') then 100
+                        else 0 end                                             as puntos
+              from asistencias a
+              join sesiones s on s.id_sesion = a.id_sesion
+             where s.estado = 'cerrada'
+        ),
+        comparacion as (
+            select id_seccion,
+                   count(distinct case when reciente = 0 then id_sesion end)  as sesiones_antes,
+                   avg(case when reciente = 0 then puntos end)                as pct_antes,
+                   count(distinct case when reciente = 1 then id_sesion end)  as sesiones_recientes,
+                   avg(case when reciente = 1 then puntos end)                as pct_reciente
+              from marcas
+             group by id_seccion
+        )
+        select rank() over (order by x.pct_reciente - x.pct_antes desc) as puesto,
+               c.codigo                                   as curso,
+               c.nombre                                   as nombre_curso,
+               sec.grupo,
+               d.nombre                                   as docente,
+               z.nombre                                   as aula,
+               (select count(*) from inscripciones i
+                 where i.id_seccion = sec.id_seccion)     as inscritos,
+               x.sesiones_antes,
+               round(x.pct_antes, 1)                      as pct_antes,
+               x.sesiones_recientes,
+               round(x.pct_reciente, 1)                   as pct_reciente,
+               round(x.pct_reciente - x.pct_antes, 1)     as mejora
+          from comparacion x
+          join secciones sec on sec.id_seccion = x.id_seccion
+          join cursos c      on c.id_curso = sec.id_curso
+          join personas d    on d.id_persona = sec.id_docente
+          join zonas z       on z.id_zona = sec.id_aula
+         where x.pct_reciente > x.pct_antes
+         order by puesto, c.codigo, sec.grupo;
+exception
+    when others then
+        if sqlcode between -20999 and -20000 then
+            raise;
+        end if;
+        raise_application_error(-20099, 'r_secciones_superan_su_historial: ' || sqlerrm);
+end r_secciones_superan_su_historial;
+/
+
 -- Verificacion de compilacion (no debe listar errores)
 prompt
 prompt === Errores de compilacion (debe salir vacio) ===

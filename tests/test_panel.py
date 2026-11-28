@@ -124,10 +124,16 @@ class TestReglasDelPanel(unittest.TestCase):
         self.assertEqual(procs["vigilante"], {
             "r_accesos_denegados", "r_incidencias", "r_pases_vigentes", "r_flujo_por_hora",
             "r_accesos_por_resultado", "r_denegados_por_motivo", "r_incidencias_por_gravedad",
-            "r_restricciones_duracion", "r_zonas_resumen"})
+            "r_restricciones_duracion", "r_zonas_resumen",
+            "r_mapa_semanal_accesos", "r_patrones_sospechosos", "r_zonas_permitidas_ahora",
+            "r_ocupacion_vs_aforo"})
         self.assertEqual(procs["docente"], {"r_asistencia_seccion", "r_asistencia_sesion",
                                             "r_alumnos_en_riesgo", "r_ranking_tardanzas",
-                                            "r_sesiones_por_estado"})
+                                            "r_sesiones_por_estado",
+                                            "r_estudiantes_superan_su_asistencia",
+                                            "r_secciones_superan_su_historial", "r_ficha_estudiante",
+                                            "r_proyeccion_inhabilitacion", "r_cierre_asistencia_seccion",
+                                            "r_indice_puntualidad", "r_conciliacion_accesos_asistencias"})
         self.assertEqual(len(procs["admin"]), len(panel.REPORTES))
 
     def test_conversion_de_parametros(self):
@@ -845,6 +851,18 @@ class TestReportes(unittest.TestCase):
             "zonas-resumen": "",
             "sesiones-por-estado": "?ejecutar=1&id_seccion=1",
             "auditoria-por-usuario": "?ejecutar=1",
+            "estudiantes-superan-asistencia": "?ejecutar=1",
+            "secciones-superan-historial": "?ejecutar=1",
+            "ficha-estudiante": "?ejecutar=1&codigo=25200001",
+            "proyeccion-inhabilitacion": "?ejecutar=1&id_seccion=1",
+            "cierre-asistencia": "?ejecutar=1&id_seccion=1",
+            "indice-puntualidad": "?ejecutar=1&id_seccion=1",
+            "mapa-semanal": "?ejecutar=1",
+            "patrones-sospechosos": "?ejecutar=1",
+            "conciliacion-sesion": "?ejecutar=1&id_sesion=6",
+            "zonas-permitidas": "?ejecutar=1&codigo=25200001",
+            "ocupacion-vs-aforo": "?ejecutar=1",
+            "resumen-ejecutivo": "?ejecutar=1",
         }
         self.assertEqual(set(consultas), set(panel.REPORTES))
         for rol in ROLES:

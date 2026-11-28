@@ -32,6 +32,12 @@ from test_panel import ROLES, Sesion, requiere_panel  # noqa: E402
 EJEMPLOS = {
     "asistencia-seccion": {"id_seccion": "1"},
     "asistencia-sesion": {"id_sesion": "6"},
+    "ficha-estudiante": {"codigo": "25200001"},
+    "proyeccion-inhabilitacion": {"id_seccion": "1"},
+    "cierre-asistencia": {"id_seccion": "1"},
+    "indice-puntualidad": {"id_seccion": "1"},
+    "conciliacion-sesion": {"id_sesion": "6"},
+    "zonas-permitidas": {"codigo": "25200001"},
 }
 
 
@@ -108,10 +114,11 @@ class TestCatalogo(unittest.TestCase):
                     if p["tipo"] == "opcion":
                         self.assertTrue(p["opciones"])
 
-    def test_los_basicos_y_los_especificos_existentes(self):
+    def test_diez_reportes_por_categoria_terminada(self):
         por_categoria = {cat: len(lista) for cat, _, _, lista in panel.reportes_por_categoria("admin")}
         self.assertEqual(por_categoria["basicos"], 10)
-        self.assertEqual(por_categoria["especificos"], 8)
+        self.assertEqual(por_categoria["especificos"], 10)
+        self.assertEqual(por_categoria["completos"], 10)
 
     def test_tipos_numero_y_codigo(self):
         numero = {"nombre": "n", "etiqueta": "Meses", "tipo": "numero"}

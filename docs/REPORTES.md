@@ -5,11 +5,11 @@ Requisito del profesor: 35 reportes, cada uno mostrado en un PDF incrustado en l
 | Grupo | Cantidad | Que son | Script |
 |---|---:|---|---|
 | Basicos | 10 | consultas simples sobre UNA tabla con funciones de Oracle | `sql/07_reportes_basicos.sql` |
-| Especificos | 10 | consultas con varias tablas y logica propia | `sql/04_reportes.sql` (8 existentes) y 2 nuevos (Etapa 2) |
+| Especificos | 10 | consultas con varias tablas y logica propia | `sql/04_reportes.sql` |
 | Completos | 10 | programas PL/SQL (procedimientos y funciones) con los controles vistos en clase | `sql/08_reportes_completos.sql` |
 | De control | 5 | creados a partir de disparadores, con tablas de control, vistas y temporales | `sql/09_control.sql` |
 
-Estado: **10 basicos y 8 especificos disponibles en el panel como PDF.** Faltan 2 especificos, los 10 completos y los 5 de control.
+Estado: **10 basicos, 10 especificos y 10 completos disponibles en el panel como PDF.** Faltan los 5 de control.
 
 ## Supuestos
 
@@ -28,6 +28,47 @@ Estado: **10 basicos y 8 especificos disponibles en el panel como PDF.** Faltan 
 - **Limites:** 1000 filas y 400 caracteres por celda en el PDF (el CSV trae todo). La pagina y el PDF ejecutan el reporte cada uno, asi que en datos que cambian al instante podrian diferir.
 - **Seguridad:** el nombre del procedimiento sale del catalogo (lista blanca); los parametros se validan por tipo; el texto de la base se escapa; los formularios de consulta usan GET (no modifican nada) y los POST del panel mantienen el token CSRF. Ademas Oracle niega la ejecucion al rol sin permiso.
 - **Agregar un reporte:** una entrada en `REPORTES` de `src/panel.py` (parametros en el orden del procedimiento) y su `grant` en `sql/10_permisos.sql`. Si tiene parametros obligatorios, un ejemplo en `EJEMPLOS` de `tests/test_reportes_pdf.py`.
+
+## Especificos
+
+Varias tablas y logica propia. Estan en `sql/04_reportes.sql`.
+
+| # | Reporte | Tablas | Tecnica | Parametros | Rol | Como explicarlo |
+|---|---|---|---|---|---|---|
+| E01 | `r_asistencia_seccion` | inscripciones, personas, sesiones, asistencias | `COUNT(CASE)`, `LEFT JOIN`, subconsulta | seccion | A, D | Asistencia de cada inscrito en las clases ya cerradas, con su porcentaje. |
+| E02 | `r_alumnos_en_riesgo` | inscripciones, secciones, cursos, personas, sesiones | subconsulta agrupada, `CASE` | seccion (opcional) | A, D | Quien ya esta inhabilitado o lo estaria con una falta mas. |
+| E03 | `r_ranking_tardanzas` | asistencias, sesiones, personas | `RANK()`, `HAVING` | desde, hasta | A, D | Quienes llegan tarde mas veces, con su puesto. |
+| E04 | `r_accesos_denegados` | accesos, puntos_control, zonas | `GROUP BY ROLLUP`, `GROUPING` | desde, hasta | A, V | Rechazos por motivo y zona, con subtotales y total general. |
+| E05 | `r_incidencias` | incidencias, zonas, personas | `LEFT JOIN`, orden por `CASE` | estado, gravedad | A, V | Lista de incidencias con las mas graves primero. |
+| E06 | `r_pases_vigentes` | pases, personas (dos veces), zonas | personas unida dos veces con alias, comparacion de fechas | ninguno | A, V | Que visitantes pueden entrar ahora, quien los invito y cuanto les queda. |
+| E07 | `r_uso_aulas_vs_sesiones` | zonas, sesiones, secciones, inscripciones, accesos, puntos_control, asistencias | subconsultas con `WITH`, `CASE` | fecha | A | Compara las clases programadas en cada aula con el uso real. |
+| E08 | `r_flujo_por_hora` | accesos, puntos_control | `CONNECT BY` para las 24 horas, `LEFT JOIN` | fecha, zona | A, V | Cuantas personas pasan en cada hora del dia. |
+| E09 | `r_estudiantes_superan_su_asistencia` | asistencias, sesiones, inscripciones, personas, estudiantes, escuelas, secciones, cursos | `WITH`, `AVG(CASE)`, `RANK()` | dias (def. 21), seccion | A, D | Estudiantes que mejoraron frente a su propia asistencia anterior. |
+| E10 | `r_secciones_superan_su_historial` | asistencias, sesiones, secciones, cursos, personas, zonas, inscripciones | `WITH`, `AVG(CASE)`, subconsulta, `RANK()` | dias (def. 21) | A, D | Secciones cuya asistencia reciente es mejor que la de su propio historial. |
+
+En E09 y E10 el "tramo reciente" son las sesiones cerradas desde la medianoche de hace N dias; "antes" son todas las anteriores. Si falta uno de los dos tramos, la fila no aparece. Con los datos de prueba (6 sesiones semanales por seccion) y 21 dias se comparan 3 sesiones contra 3: salen 3 estudiantes y 2 secciones. No hizo falta agregar sesiones simuladas.
+
+## Completos
+
+Programas PL/SQL en `sql/08_reportes_completos.sql`. Cada uno sigue el mismo camino: una funcion del paquete `pkg_reportes` recorre los datos y llena una **coleccion** (lista en memoria); el procedimiento `r_*` abre el REF CURSOR sobre ella con `TABLE()`. No escriben en ninguna tabla y los roles no pueden usar el paquete directamente.
+
+| # | Reporte | Tablas | Controles PL/SQL | Parametros | Rol | Como explicarlo |
+|---|---|---|---|---|---|---|
+| C01 | `r_ficha_estudiante` | personas, estudiantes, inscripciones, asistencias, restricciones, accesos | cursor con parametro, `FOR`, `%ROWTYPE`, excepciones | codigo | A, D | Toda la situacion de un estudiante en una sola hoja. |
+| C02 | `r_proyeccion_inhabilitacion` | inscripciones, sesiones, parametros | cursor, `WHILE`, `IF`, `CASE` | seccion, sesiones futuras (def. 4) | A, D | Suma faltas de una en una hasta llegar al limite y dice cuantas soporta cada uno. |
+| C03 | `r_cierre_asistencia_seccion` | inscripciones, sesiones, asistencias | dos cursores en bucles anidados | seccion | A, D | Simula el cierre de las clases abiertas antes de hacerlo, sin cambiar nada. |
+| C04 | `r_indice_puntualidad` (con `f_indice_puntualidad`) | inscripciones, sesiones, asistencias | funcion con cursor y `CASE`, `FOR`, `ELSIF` | seccion | A, D | Puntua presente 1, tardanza 0.5 y falta 0, y ordena a los estudiantes. |
+| C05 | `r_mapa_semanal_accesos` | accesos | arreglos asociativos, `FOR` anidados | semanas (def. 4) | A, V | Cuenta accesos por dia de la semana y franja horaria. |
+| C06 | `r_patrones_sospechosos` | accesos, puntos_control, zonas, personas | `OPEN`/`FETCH`/`CLOSE`, `WHILE`, `CASE`, `NO_DATA_FOUND` | dias (def. 14) | A, V | Recorre los accesos en orden y avisa de comportamientos raros. |
+| C07 | `r_conciliacion_accesos_asistencias` | sesiones, inscripciones, asistencias, accesos | dos pasadas `FOR`, procedimiento local, `CASE` | sesion | A, D | Comprueba que quien figura presente realmente entro al aula, y al reves. |
+| C08 | `r_zonas_permitidas_ahora` (con `f_puede_acceder`) | personas, zonas, restricciones, pases, permisos_zona | funcion con excepciones, `FOR`, `IF` | codigo | A, V | Responde a donde puede entrar una persona en este momento y por que no. |
+| C09 | `r_ocupacion_vs_aforo` | zonas, accesos, puntos_control | cursor, bucle anidado para el maximo, `CASE` | fecha | A, V | Busca la hora con mas ingresos de cada zona y la compara con su aforo. |
+| C10 | `r_resumen_ejecutivo` | accesos, incidencias, sesiones, asistencias, inscripciones, restricciones, pases | `BULK COLLECT`, arreglos asociativos, `WHILE` con `FIRST`/`NEXT` | desde, hasta | A | Una sola hoja con las cifras principales del periodo. |
+
+Limites que conviene decir:
+- C03 supone que las sesiones abiertas se cierran en orden de inicio.
+- C08 no verifica el rostro; repite las demas reglas de `p_registrar_acceso`. Si esas reglas cambian, hay que cambiar tambien `f_puede_acceder`.
+- C09 cuenta quienes **ingresaron** en cada hora, no cuanto tiempo se quedaron. Con la fecha de hoy los datos de prueba solo tienen movimientos en la puerta (sin aforo): para mostrarlo, elegir una fecha con clases, por ejemplo siete dias antes de la carga.
 
 ## Basicos (Etapa 1)
 
@@ -54,3 +95,5 @@ Notas:
 - `sql/test_07.sql` (salida en `docs/evidencia/test_07.txt`): ejecuta los 10 reportes con y sin filtros, 10 errores controlados y los permisos por rol (`PLS-00201` = el rol no tiene `EXECUTE`).
 - `tests/test_reportes_basicos.py` (13 pruebas, `docs/evidencia/reportes_basicos_python.txt`): cada reporte via `repositorio.py` con cada rol, columnas esperadas, totales contrastados con otros procedimientos, errores y permisos.
 - `tests/test_reportes_pdf.py` (21 pruebas, salida en `docs/evidencia/tanda1.txt`): el PDF empieza con `%PDF`, estado 200, permisos de cada reporte por rol (en el panel y en Oracle), parametros invalidos, escape de datos y paginas.
+- `sql/test_08.sql`: E09, E10 y los 10 completos, 14 errores controlados, permisos, y una seccion temporal que comprueba que C03 coincide con `p_cerrar_sesion` (5 de 5) y cubre los casos de C07.
+- `tests/test_reportes_completos.py` (16 pruebas, salida en `docs/evidencia/tanda2.txt`): columnas, permisos, errores y resultados contrastados con otros reportes; C08 se compara con la decision real de `p_registrar_acceso` (8 personas por 6 zonas).

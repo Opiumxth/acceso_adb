@@ -1,0 +1,320 @@
+=====================================================================
+1. r_estudiantes_superan_su_asistencia (21 dias, todas; y 21 dias, seccion 1)
+=====================================================================
+
+PUESTO CODIGO	 NOMBRE 		ESCUELA 			CICLO CURSO   GRUPO SESIONES_ANTES  PCT_ANTES SESIONES_RECIENTES PCT_RECIENTE	  MEJORA ESTADO_INSCR
+------ --------- ---------------------- -------------------------- ---------- ------- ----- -------------- ---------- ------------------ ------------ ---------- ------------
+     1 25200007  Valeria Ortiz Mejia	Ciencias de la Computacion	    4 SIS302  A 		 3	 66.7		       3	  100	    33.3 activa
+     1 25200010  Miguel Navarro Pinto	Ciencias de la Computacion	    3 CC101   B 		 3	 66.7		       3	  100	    33.3 activa
+=====================================================================
+2. r_secciones_superan_su_historial (21 dias y 14 dias)
+=====================================================================
+
+PUESTO CURSO   NOMBRE_CURSO		       GRUPO DOCENTE		  AULA		INSCRITOS SESIONES_ANTES  PCT_ANTES SESIONES_RECIENTES PCT_RECIENTE	MEJORA
+------ ------- ------------------------------- ----- -------------------- ------------ ---------- -------------- ---------- ------------------ ------------ ----------
+     1 CC101   Programacion I		       B     Carlos Mendoza Rios  Aula A-101		4	       3       91.7		     3		100	   8.3
+     1 SIS302  Ingenieria de Software	       A     Lucia Fernandez Soto Aula A-102		4	       3       91.7		     3		100	   8.3
+
+PUESTO CURSO   NOMBRE_CURSO		       GRUPO DOCENTE		  AULA		INSCRITOS SESIONES_ANTES  PCT_ANTES SESIONES_RECIENTES PCT_RECIENTE	MEJORA
+------ ------- ------------------------------- ----- -------------------- ------------ ---------- -------------- ---------- ------------------ ------------ ----------
+     1 CC101   Programacion I		       B     Carlos Mendoza Rios  Aula A-101		4	       4       93.8		     2		100	   6.3
+     1 SIS302  Ingenieria de Software	       A     Lucia Fernandez Soto Aula A-102		4	       4       93.8		     2		100	   6.3
+=====================================================================
+3. C01 r_ficha_estudiante (25200004)
+=====================================================================
+
+SECCION    DATO 			   VALOR
+---------- ------------------------------- ----------------------------------------
+Datos	   Codigo			   25200004
+Datos	   Nombre			   Diego Castillo Rojas
+Datos	   DNI				   750*****
+Datos	   Correo			   diego.castillo@campus.test
+Datos	   Estado			   activo
+Datos	   Escuela			   Ingenieria de Software
+Datos	   Ciclo			   7
+SIS201-A   Curso			   Estructuras de Datos
+SIS201-A   Inscripcion			   activa
+SIS201-A   Presentes / tardanzas / faltas  4 / 2 / 0
+SIS201-A   Asistencia			   100 % de 6 sesiones
+SIS301-A   Curso			   Administracion de Base de Datos
+SIS301-A   Inscripcion			   inhabilitado
+SIS301-A   Presentes / tardanzas / faltas  2 / 1 / 3
+SIS301-A   Asistencia			   37.5 % de 8 sesiones
+Seguridad  Restriccion vigente		   No
+Seguridad  Accesos registrados		   41 (0 denegados)
+Seguridad  Ultimo acceso		   2026-11-27 18:29
+=====================================================================
+4. C02 r_proyeccion_inhabilitacion (seccion 1, 4 y 1 sesiones)
+=====================================================================
+
+CODIGO	  NOMBRE		     FALTAS SESIONES_CERRADAS PCT_FALTAS FALTAS_PARA_INHABILITAR PCT_SI_FALTA_A_TODAS SITUACION
+--------- ---------------------- ---------- ----------------- ---------- ----------------------- -------------------- --------------------------------------------
+25200004  Diego Castillo Rojas		  3		    8	    37.5					 58.3 ya inhabilitado
+25200005  Sofia Herrera Diaz		  3		    8	    37.5					 58.3 ya inhabilitado
+25200003  Maria Gomez Flores		  2		    8	      25		       1		   50 en riesgo: la proxima falta lo inhabilita
+25200006  Pedro Vargas Leon		  2		    8	      25		       1		   50 en riesgo: la proxima falta lo inhabilita
+25200001  Ana Torres Quispe		  1		    8	    12.5		       2		 41.7 se inhabilita con 2 faltas seguidas
+25200002  Luis Ramirez Huaman		  1		    8	    12.5		       2		 41.7 se inhabilita con 2 faltas seguidas
+
+CODIGO	  NOMBRE		     FALTAS SESIONES_CERRADAS PCT_FALTAS FALTAS_PARA_INHABILITAR PCT_SI_FALTA_A_TODAS SITUACION
+--------- ---------------------- ---------- ----------------- ---------- ----------------------- -------------------- --------------------------------------------
+25200004  Diego Castillo Rojas		  3		    8	    37.5					 44.4 ya inhabilitado
+25200005  Sofia Herrera Diaz		  3		    8	    37.5					 44.4 ya inhabilitado
+25200003  Maria Gomez Flores		  2		    8	      25		       1		 33.3 en riesgo: la proxima falta lo inhabilita
+25200006  Pedro Vargas Leon		  2		    8	      25		       1		 33.3 en riesgo: la proxima falta lo inhabilita
+25200001  Ana Torres Quispe		  1		    8	    12.5					 22.2 no se inhabilita en las proximas 1 sesiones
+25200002  Luis Ramirez Huaman		  1		    8	    12.5					 22.2 no se inhabilita en las proximas 1 sesiones
+=====================================================================
+5. C03 r_cierre_asistencia_seccion (seccion 1)
+=====================================================================
+
+CODIGO	  NOMBRE		 SESIONES_POR_CERRAR FALTAS_ACTUALES FALTAS_NUEVAS FALTAS_FINALES  PCT_FINAL ESTADO_ACTUA ESTADO_FINAL OBSERVACION
+--------- ---------------------- ------------------- --------------- ------------- -------------- ---------- ------------ ------------ ------------------
+25200001  Ana Torres Quispe			   0		   1		 0		1	12.5 activa	  activa       sin cambios
+25200002  Luis Ramirez Huaman			   0		   1		 0		1	12.5 activa	  activa       sin cambios
+25200003  Maria Gomez Flores			   0		   2		 0		2	  25 activa	  activa       sin cambios
+25200004  Diego Castillo Rojas			   0		   3		 0		3	37.5 inhabilitado inhabilitado ya inhabilitado
+25200005  Sofia Herrera Diaz			   0		   3		 0		3	37.5 inhabilitado inhabilitado ya inhabilitado
+25200006  Pedro Vargas Leon			   0		   2		 0		2	  25 activa	  activa       sin cambios
+=====================================================================
+6. C04 r_indice_puntualidad (seccion 1)
+=====================================================================
+
+PUESTO CODIGO	 NOMBRE 		 PRESENTES  TARDANZAS	  FALTAS     INDICE CATEGORIA
+------ --------- ---------------------- ---------- ---------- ---------- ---------- ------------
+     1 25200001  Ana Torres Quispe		 6	    1	       1       81.3 regular
+     1 25200002  Luis Ramirez Huaman		 6	    1	       1       81.3 regular
+     3 25200003  Maria Gomez Flores		 6	    0	       2	 75 regular
+     4 25200006  Pedro Vargas Leon		 5	    1	       2       68.8 regular
+     5 25200005  Sofia Herrera Diaz		 3	    2	       3	 50 irregular
+     6 25200004  Diego Castillo Rojas		 2	    1	       3       31.3 irregular
+=====================================================================
+7. C05 r_mapa_semanal_accesos (4 semanas)
+=====================================================================
+
+DIA	    MADRUGADA	  MANANA      TARDE	 NOCHE	    TOTAL  DENEGADOS
+---------- ---------- ---------- ---------- ---------- ---------- ----------
+Lunes		    0	      25	 15	    16	       56	   1
+Martes		    3	      24	 14	    14	       55	   3
+Miercoles	    0	      26	 11	    17	       54	   2
+Jueves		    0	      28	 15	     9	       52	   1
+Viernes 	    0	      65	 48	    43	      156	  15
+Sabado		    0	      28	 16	    14	       58	   1
+Domingo 	    0	      23	 15	    13	       51	   0
+=====================================================================
+8. C06 r_patrones_sospechosos (14 dias)
+=====================================================================
+
+FECHA_HORA	 PATRON 	      NIVEL	      CODIGO	PERSONA 	       ZONA			  DETALLE
+---------------- -------------------- --------------- --------- ---------------------- -------------------------- ------------------------------------------------------------
+2026-11-27 20:44 intentos_reiterados  medio	      12345678	No registrado	       Puerta Principal 	  3 rechazos en 10 minutos o menos
+2026-11-27 20:44 rostro_no_coincide   alto	      25200003	Maria Gomez Flores     Puerta Principal 	  El rostro no corresponde al QR: posible prestamo
+2026-11-27 20:44 persona_restringida  alto	      25200010	Miguel Navarro Pinto   Puerta Principal 	  Persona con restriccion vigente intento ingresar
+2026-11-27 20:44 persona_restringida  alto	      25200012	Persona Modificada     Puerta Principal 	  Persona con restriccion vigente intento ingresar
+2026-11-26 08:20 persona_restringida  alto	      25200010	Miguel Navarro Pinto   Puerta Principal 	  Persona con restriccion vigente intento ingresar
+2026-11-24 02:12 intentos_reiterados  medio	      00000000	No registrado	       Puerta Principal 	  3 rechazos en 10 minutos o menos
+2026-11-23 08:05 rostro_no_coincide   alto	      25200003	Maria Gomez Flores     Puerta Principal 	  El rostro no corresponde al QR: posible prestamo
+=====================================================================
+9. C07 r_conciliacion_accesos_asistencias (sesion 6)
+=====================================================================
+
+CODIGO	  NOMBRE		 RELACION    ASISTENCIA   PRIMER_A CONCILIACION
+--------- ---------------------- ----------- ------------ -------- ----------------------------------
+25200001  Ana Torres Quispe	 inscrito    tardanza	  08:17:00 coincide
+25200002  Luis Ramirez Huaman	 inscrito    presente	  08:13:00 coincide
+25200003  Maria Gomez Flores	 inscrito    presente	  08:06:00 coincide
+25200004  Diego Castillo Rojas	 inscrito    tardanza	  08:25:00 coincide
+25200005  Sofia Herrera Diaz	 inscrito    presente	  07:56:00 coincide
+25200006  Pedro Vargas Leon	 inscrito    tardanza	  08:16:00 coincide
+=====================================================================
+10. C08 r_zonas_permitidas_ahora (estudiante y visitante)
+=====================================================================
+
+ZONA			   TIPO_ZONA	  PU MOTIVO		  HORARIO
+-------------------------- -------------- -- -------------------- --------------
+Puerta Principal	   puerta	  SI -			  07:00 a 22:00
+Biblioteca Central	   biblioteca	  NO fuera_de_horario	  08:00 a 20:00
+Aula A-101		   aula 	  SI -			  07:00 a 22:00
+Aula A-102		   aula 	  SI -			  07:00 a 22:00
+Laboratorio de Computo 1   laboratorio	  NO fuera_de_horario	  08:00 a 20:00
+Oficina de Administracion  administrativa NO zona_no_autorizada   -
+
+ZONA			   TIPO_ZONA	  PU MOTIVO		  HORARIO
+-------------------------- -------------- -- -------------------- --------------
+Puerta Principal	   puerta	  SI -			  segun su pase
+Biblioteca Central	   biblioteca	  SI -			  segun su pase
+Aula A-101		   aula 	  NO sin_pase_vigente	  segun su pase
+Aula A-102		   aula 	  NO sin_pase_vigente	  segun su pase
+Laboratorio de Computo 1   laboratorio	  NO sin_pase_vigente	  segun su pase
+Oficina de Administracion  administrativa NO sin_pase_vigente	  segun su pase
+=====================================================================
+11. C09 r_ocupacion_vs_aforo (hace 7 dias)
+=====================================================================
+
+ZONA			   TIPO_ZONA	       AFORO PERSONAS_DEL_DIA HORA_ PERSONAS_HORA_PICO OCUPACION_PCT NIVEL
+-------------------------- -------------- ---------- ---------------- ----- ------------------ ------------- ---------------
+Biblioteca Central	   biblioteca		 120		    2 10:00		     1		  .8 normal
+Aula A-101		   aula 		  40		   10 08:00		     5		12.5 normal
+Aula A-102		   aula 		  40		    5 10:00		     3		 7.5 normal
+Laboratorio de Computo 1   laboratorio		  30		    4 14:00		     3		  10 normal
+Oficina de Administracion  administrativa	  15		    0 - 		     0		   0 sin actividad
+=====================================================================
+12. C10 r_resumen_ejecutivo (todo el historial)
+=====================================================================
+
+AREA	    INDICADOR				 VALOR
+----------- ------------------------------------ ----------------------------------------
+Accesos     Total de lecturas			 547
+Accesos     Permitidos				 524
+Accesos     Denegados				 23
+Accesos     Porcentaje de denegados		 4.2 %
+Accesos     Personas registradas distintas	 18
+Accesos     Motivo de denegacion mas frecuente	 codigo_inexistente (8)
+Accesos     Hora con mas lecturas		 08:00 (105 accesos)
+Incidencias Registradas en el periodo		 10
+Incidencias Sin resolver			 6
+Incidencias De gravedad alta			 3
+Academico   Sesiones cerradas en el periodo	 26
+Academico   Asistencia promedio 		 87.1 %
+Academico   Inscripciones inhabilitadas (hoy)	 2
+Seguridad   Restricciones vigentes (hoy)	 1
+Seguridad   Pases vigentes (ahora)		 1
+=====================================================================
+13. Seccion temporal 990: vista previa frente al cierre real
+=====================================================================
+-- 13.1 conciliacion de la sesion 99009: coincide, entro sin asistencia,
+--	asistencia sin acceso y persona no inscrita
+
+CODIGO	  NOMBRE		 RELACION    ASISTENCIA   PRIMER_A CONCILIACION
+--------- ---------------------- ----------- ------------ -------- ----------------------------------
+25200001  Ana Torres Quispe	 inscrito    sin registro 20:45:36 REVISAR: entro sin asistencia
+25200002  Luis Ramirez Huaman	 inscrito    presente		   REVISAR: asistencia sin acceso
+25200003  Maria Gomez Flores	 inscrito    presente	  20:46:36 coincide
+25200004  Diego Castillo Rojas	 inscrito    sin registro	   sin registro ni acceso
+25200005  Sofia Herrera Diaz	 inscrito    sin registro	   sin registro ni acceso
+25200006  Pedro Vargas Leon	 no inscrito -		  20:47:36 REVISAR: ingreso de no inscrito
+-- 13.2 vista previa del cierre
+
+CODIGO	  NOMBRE		 SESIONES_POR_CERRAR FALTAS_ACTUALES FALTAS_NUEVAS FALTAS_FINALES  PCT_FINAL ESTADO_ACTUA ESTADO_FINAL OBSERVACION
+--------- ---------------------- ------------------- --------------- ------------- -------------- ---------- ------------ ------------ ------------------
+25200001  Ana Torres Quispe			   2		   0		 2		2	  20 activa	  activa       recibiria falta
+25200002  Luis Ramirez Huaman			   2		   1		 1		2	  20 activa	  activa       recibiria falta
+25200003  Maria Gomez Flores			   2		   2		 1		3	  30 activa	  inhabilitado se inhabilitaria
+25200004  Diego Castillo Rojas			   2		   3		 0		3	  30 inhabilitado inhabilitado ya inhabilitado
+25200005  Sofia Herrera Diaz			   2		   2		 1		3	  30 activa	  inhabilitado se inhabilitaria
+-- 13.3 se cierran las dos sesiones con p_cerrar_sesion y se compara
+25200001  previsto: 2 activa   real: 2 activa
+25200002  previsto: 2 activa   real: 2 activa
+25200003  previsto: 3 inhabilitado   real: 3 inhabilitado
+25200004  previsto: 3 inhabilitado   real: 3 inhabilitado
+25200005  previsto: 3 inhabilitado   real: 3 inhabilitado
+RESULTADO C03: OK, la vista previa coincide en 5 de 5
+-- 13.4 limpieza de la seccion temporal
+
+RESTOS_SECCION_990
+------------------
+		 0
+=====================================================================
+14. Errores controlados
+=====================================================================
+14.1 superan: dias 0		     -> ORA-20001: Los dias deben ser un entero entre 1 y 365
+14.2 superan: seccion inexistente    -> ORA-20002: La seccion 999 no existe
+14.3 secciones: dias 400	     -> ORA-20001: Los dias deben ser un entero entre 1 y 365
+14.4 C01 codigo vacio		     -> ORA-20001: El codigo es obligatorio
+14.5 C01 no es estudiante	     -> ORA-20002: No existe un estudiante con el codigo 10000001
+14.6 C02 seccion nula		     -> ORA-20001: La seccion es obligatoria
+14.7 C02 sesiones 31		     -> ORA-20001: Las sesiones futuras deben ser un entero entre 1 y 30
+14.8 C03 seccion inexistente	     -> ORA-20002: La seccion 999 no existe
+14.9 C04 seccion inexistente	     -> ORA-20002: La seccion 999 no existe
+14.10 C05 semanas 1.5		     -> ORA-20001: Las semanas deben ser un entero entre 1 y 52
+14.11 C06 dias 91		     -> ORA-20001: Los dias deben ser un entero entre 1 y 90
+14.12 C07 sesion inexistente	     -> ORA-20002: La sesion 999999 no existe
+14.13 C08 codigo inexistente	     -> ORA-20002: No existe una persona con el codigo 00000000
+14.14 C10 fechas al reves	     -> ORA-20001: La fecha desde no puede ser posterior a la fecha hasta
+=====================================================================
+15. Permisos por rol (PLS-00201 = el rol no tiene EXECUTE)
+=====================================================================
+-- 15.1 u_docente: reporte academico OK; mapa semanal y resumen: PLS-00201
+
+PUESTO CODIGO	 NOMBRE 		 PRESENTES  TARDANZAS	  FALTAS     INDICE CATEGORIA
+------ --------- ---------------------- ---------- ---------- ---------- ---------- ------------
+     1 25200001  Ana Torres Quispe		 6	    0	       0	100 puntual
+     1 25200002  Luis Ramirez Huaman		 6	    0	       0	100 puntual
+     3 25200008  Andres Silva Cruz		 5	    1	       0       91.7 puntual
+     4 25200007  Valeria Ortiz Mejia		 4	    1	       1	 75 regular
+BEGIN r_mapa_semanal_accesos(null, :c); END;
+
+      *
+ERROR at line 1:
+ORA-06550: line 1, column 7:
+PLS-00201: identifier 'R_MAPA_SEMANAL_ACCESOS' must be declared
+ORA-06550: line 1, column 7:
+PL/SQL: Statement ignored
+
+
+BEGIN r_resumen_ejecutivo(null, null, :c); END;
+
+      *
+ERROR at line 1:
+ORA-06550: line 1, column 7:
+PLS-00201: identifier 'R_RESUMEN_EJECUTIVO' must be declared
+ORA-06550: line 1, column 7:
+PL/SQL: Statement ignored
+
+
+-- 15.2 u_docente no puede usar el paquete directamente (debe FALLAR)
+select count(*) from table(pkg_reportes.indice_puntualidad(1))
+                           *
+ERROR at line 1:
+ORA-00904: "PKG_REPORTES"."INDICE_PUNTUALIDAD": invalid identifier
+
+
+-- 15.3 u_vigilante: reporte de seguridad OK; ficha y resumen: PLS-00201
+
+ZONA			   TIPO_ZONA	  PU MOTIVO		  HORARIO
+-------------------------- -------------- -- -------------------- --------------
+Puerta Principal	   puerta	  SI -			  00:00 a 23:59
+Biblioteca Central	   biblioteca	  SI -			  00:00 a 23:59
+Aula A-101		   aula 	  SI -			  00:00 a 23:59
+Aula A-102		   aula 	  SI -			  00:00 a 23:59
+Laboratorio de Computo 1   laboratorio	  SI -			  00:00 a 23:59
+Oficina de Administracion  administrativa SI -			  00:00 a 23:59
+BEGIN r_ficha_estudiante('25200001', :c); END;
+
+      *
+ERROR at line 1:
+ORA-06550: line 1, column 7:
+PLS-00201: identifier 'R_FICHA_ESTUDIANTE' must be declared
+ORA-06550: line 1, column 7:
+PL/SQL: Statement ignored
+
+
+BEGIN r_resumen_ejecutivo(null, null, :c); END;
+
+      *
+ERROR at line 1:
+ORA-06550: line 1, column 7:
+PLS-00201: identifier 'R_RESUMEN_EJECUTIVO' must be declared
+ORA-06550: line 1, column 7:
+PL/SQL: Statement ignored
+
+
+-- 15.4 u_admin ejecuta los completos
+
+AREA	    INDICADOR				 VALOR
+----------- ------------------------------------ ----------------------------------------
+Accesos     Total de lecturas			 547
+Accesos     Permitidos				 524
+Accesos     Denegados				 23
+Accesos     Porcentaje de denegados		 4.2 %
+Accesos     Personas registradas distintas	 18
+Accesos     Motivo de denegacion mas frecuente	 codigo_inexistente (8)
+Accesos     Hora con mas lecturas		 08:00 (105 accesos)
+Incidencias Registradas en el periodo		 10
+Incidencias Sin resolver			 6
+Incidencias De gravedad alta			 3
+Academico   Sesiones cerradas en el periodo	 26
+Academico   Asistencia promedio 		 87.1 %
+Academico   Inscripciones inhabilitadas (hoy)	 2
+Seguridad   Restricciones vigentes (hoy)	 1
+Seguridad   Pases vigentes (ahora)		 1

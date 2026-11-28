@@ -90,6 +90,8 @@ grant execute on r_asistencia_seccion to rol_docente;
 grant execute on r_asistencia_sesion  to rol_docente;
 grant execute on r_alumnos_en_riesgo  to rol_docente;
 grant execute on r_ranking_tardanzas  to rol_docente;
+grant execute on r_estudiantes_superan_su_asistencia to rol_docente;
+grant execute on r_secciones_superan_su_historial    to rol_docente;
 grant execute on r_secciones          to rol_docente;
 grant execute on r_sesiones           to rol_docente;
 grant execute on p_obtener_hora_local to rol_docente;
@@ -121,6 +123,16 @@ begin
     conceder('r_restricciones_duracion',  'rol_vigilante');
     conceder('r_zonas_resumen',           'rol_vigilante');
     conceder('r_sesiones_por_estado',     'rol_docente');
+    -- 08: completos (r_resumen_ejecutivo es solo del admin)
+    conceder('r_ficha_estudiante',                 'rol_docente');
+    conceder('r_proyeccion_inhabilitacion',        'rol_docente');
+    conceder('r_cierre_asistencia_seccion',        'rol_docente');
+    conceder('r_indice_puntualidad',               'rol_docente');
+    conceder('r_conciliacion_accesos_asistencias', 'rol_docente');
+    conceder('r_mapa_semanal_accesos',             'rol_vigilante');
+    conceder('r_patrones_sospechosos',             'rol_vigilante');
+    conceder('r_zonas_permitidas_ahora',           'rol_vigilante');
+    conceder('r_ocupacion_vs_aforo',               'rol_vigilante');
 end;
 /
 

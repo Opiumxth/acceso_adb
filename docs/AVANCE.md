@@ -404,3 +404,28 @@ Entrar con el rol y la clave `PANEL_PASSWORD_<ROL>` de `.env` (`.env.example` ex
 - Suite completa: 147 pruebas OK (`docs/evidencia/tanda1.txt`).
 - PDF incrustado comprobado en Firefox sin interfaz (`docs/evidencia/panel/6_reporte_pdf_incrustado.png`). No se probó en otros navegadores.
 
+---
+
+## Modulo de reportes - específicos y completos (completado)
+
+### Qué se hizo
+
+- `sql/04_reportes.sql`: `r_estudiantes_superan_su_asistencia` y `r_secciones_superan_su_historial`.
+- `sql/08_reportes_completos.sql` (nuevo): `f_indice_puntualidad`, `f_puede_acceder`, el paquete `pkg_reportes` y 10 procedimientos `r_*`.
+- `sql/10_permisos.sql`: permisos de los 12 nuevos. El paquete no se otorga a ningún rol.
+- Catálogo del panel: 12 entradas; las cuatro categorías suman 30 reportes.
+
+### Decisiones
+
+1. Los completos devuelven una colección del paquete mediante `TABLE()`: no necesitan tablas temporales ni dejan datos.
+2. No se agregaron sesiones simuladas a `02_datos.sql`: con 21 días ya hay resultados, y cambiar los datos alteraba cifras que comprueban las pruebas.
+3. En C10 no se usó `FORALL` (sirve para escribir en tablas y los reportes solo leen).
+
+### Problemas encontrados y corregidos
+
+- `r_ocupacion_vs_aforo` daba `ORA-00979`: una variable dentro de `group by`. Se agrupa sobre una subconsulta.
+
+### Pruebas
+
+- Suite completa: 163 pruebas de Python y 5 scripts SQL (`docs/evidencia/tanda2.txt`).
+

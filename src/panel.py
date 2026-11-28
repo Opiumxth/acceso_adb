@@ -306,6 +306,130 @@ REPORTES = {
             {"nombre": "id_zona", "etiqueta": "Zona", "tipo": "zona", "vacio": "Todas"},
         ],
     },
+    "estudiantes-superan-asistencia": {
+        "categoria": "especificos",
+        "titulo": "Estudiantes que superan su asistencia",
+        "procedimiento": "r_estudiantes_superan_su_asistencia",
+        "descripcion": "Estudiantes que en los últimos días superan su propio porcentaje de asistencia anterior.",
+        "roles": _ASISTENCIA,
+        "parametros": [
+            {"nombre": "dias", "etiqueta": "Días recientes", "tipo": "numero", "vacio": "21"},
+            {"nombre": "id_seccion", "etiqueta": "Sección", "tipo": "seccion", "vacio": "Todas"},
+        ],
+    },
+    "secciones-superan-historial": {
+        "categoria": "especificos",
+        "titulo": "Secciones que superan su historial",
+        "procedimiento": "r_secciones_superan_su_historial",
+        "descripcion": "Secciones cuya asistencia reciente supera a la de su propio historial anterior.",
+        "roles": _ASISTENCIA,
+        "parametros": [
+            {"nombre": "dias", "etiqueta": "Días recientes", "tipo": "numero", "vacio": "21"},
+        ],
+    },
+    # ---- Completos (sql/08_reportes_completos.sql) ----
+    "ficha-estudiante": {
+        "categoria": "completos",
+        "titulo": "Ficha del estudiante",
+        "procedimiento": "r_ficha_estudiante",
+        "descripcion": "Datos, asistencia por sección y situación de seguridad de un estudiante.",
+        "roles": _ASISTENCIA,
+        "parametros": [
+            {"nombre": "codigo", "etiqueta": "Código del estudiante", "tipo": "codigo", "obligatorio": True},
+        ],
+    },
+    "proyeccion-inhabilitacion": {
+        "categoria": "completos",
+        "titulo": "Proyección de inhabilitación",
+        "procedimiento": "r_proyeccion_inhabilitacion",
+        "descripcion": "Cuántas faltas seguidas más soporta cada estudiante antes de quedar inhabilitado.",
+        "roles": _ASISTENCIA,
+        "parametros": [
+            {"nombre": "id_seccion", "etiqueta": "Sección", "tipo": "seccion", "obligatorio": True},
+            {"nombre": "sesiones", "etiqueta": "Sesiones futuras (1 a 30)", "tipo": "numero", "vacio": "4"},
+        ],
+    },
+    "cierre-asistencia": {
+        "categoria": "completos",
+        "titulo": "Vista previa del cierre de asistencia",
+        "procedimiento": "r_cierre_asistencia_seccion",
+        "descripcion": "Qué pasaría al cerrar las sesiones abiertas de la sección. No cambia ningún dato.",
+        "roles": _ASISTENCIA,
+        "parametros": [
+            {"nombre": "id_seccion", "etiqueta": "Sección", "tipo": "seccion", "obligatorio": True},
+        ],
+    },
+    "indice-puntualidad": {
+        "categoria": "completos",
+        "titulo": "Índice de puntualidad",
+        "procedimiento": "r_indice_puntualidad",
+        "descripcion": "Ranking de puntualidad de una sección con un índice de 0 a 100.",
+        "roles": _ASISTENCIA,
+        "parametros": [
+            {"nombre": "id_seccion", "etiqueta": "Sección", "tipo": "seccion", "obligatorio": True},
+        ],
+    },
+    "mapa-semanal": {
+        "categoria": "completos",
+        "titulo": "Mapa semanal de accesos",
+        "procedimiento": "r_mapa_semanal_accesos",
+        "descripcion": "Accesos por día de la semana y franja horaria.",
+        "roles": _SEGURIDAD,
+        "parametros": [
+            {"nombre": "semanas", "etiqueta": "Semanas (1 a 52)", "tipo": "numero", "vacio": "4"},
+        ],
+    },
+    "patrones-sospechosos": {
+        "categoria": "completos",
+        "titulo": "Patrones sospechosos",
+        "procedimiento": "r_patrones_sospechosos",
+        "descripcion": "QR usado en dos zonas a la vez, rechazos reiterados, rostro distinto y restringidos.",
+        "roles": _SEGURIDAD,
+        "parametros": [
+            {"nombre": "dias", "etiqueta": "Días hacia atrás (1 a 90)", "tipo": "numero", "vacio": "14"},
+        ],
+    },
+    "conciliacion-sesion": {
+        "categoria": "completos",
+        "titulo": "Conciliación de accesos y asistencia",
+        "procedimiento": "r_conciliacion_accesos_asistencias",
+        "descripcion": "Compara la asistencia de una sesión con los ingresos reales al aula.",
+        "roles": _ASISTENCIA,
+        "parametros": [
+            {"nombre": "id_sesion", "etiqueta": "Número de sesión", "tipo": "sesion", "obligatorio": True},
+        ],
+    },
+    "zonas-permitidas": {
+        "categoria": "completos",
+        "titulo": "Zonas permitidas ahora",
+        "procedimiento": "r_zonas_permitidas_ahora",
+        "descripcion": "A qué zonas puede entrar una persona en este momento (sin contar el rostro).",
+        "roles": _SEGURIDAD,
+        "parametros": [
+            {"nombre": "codigo", "etiqueta": "Código de la persona", "tipo": "codigo", "obligatorio": True},
+        ],
+    },
+    "ocupacion-vs-aforo": {
+        "categoria": "completos",
+        "titulo": "Ocupación frente al aforo",
+        "procedimiento": "r_ocupacion_vs_aforo",
+        "descripcion": "Hora con más ingresos de cada zona comparada con su aforo (aproximación).",
+        "roles": _SEGURIDAD,
+        "parametros": [
+            {"nombre": "fecha", "etiqueta": "Fecha", "tipo": "fecha", "vacio": "Hoy"},
+        ],
+    },
+    "resumen-ejecutivo": {
+        "categoria": "completos",
+        "titulo": "Resumen ejecutivo",
+        "procedimiento": "r_resumen_ejecutivo",
+        "descripcion": "Indicadores de accesos, incidencias, asistencia y seguridad de un periodo.",
+        "roles": _ADMIN,
+        "parametros": [
+            {"nombre": "desde", "etiqueta": "Desde", "tipo": "fecha"},
+            {"nombre": "hasta", "etiqueta": "Hasta", "tipo": "fecha"},
+        ],
+    },
     # ---- No es uno de los 35: se abre desde la pantalla de una sesion ----
     "asistencia-sesion": {
         "categoria": None,
@@ -468,6 +592,14 @@ ETIQUETAS_COLUMNAS = {
     "en_revision": "En revisión", "confianza_minima": "Confianza mínima",
     "confianza_maxima": "Confianza máxima", "duracion_prom_min": "Duración prom. (min)",
     "codigos": "Códigos", "largo_nombre": "Largo del nombre",
+    "sesiones_antes": "Sesiones antes", "pct_antes": "% antes",
+    "sesiones_recientes": "Sesiones recientes", "pct_reciente": "% reciente",
+    "seccion": "Sección", "situacion": "Situación", "dia": "Día", "manana": "Mañana",
+    "indice": "Índice", "categoria": "Categoría", "patron": "Patrón", "relacion": "Relación",
+    "conciliacion": "Conciliación", "area": "Área", "faltas_para_inhabilitar": "Faltas para inhabilitar",
+    "pct_si_falta_a_todas": "% si falta a todas", "sesiones_por_cerrar": "Sesiones por cerrar",
+    "pct_final": "% final", "personas_hora_pico": "Personas en hora pico",
+    "tipo_zona": "Tipo de zona", "primer_acceso": "Primer acceso",
 }
 
 

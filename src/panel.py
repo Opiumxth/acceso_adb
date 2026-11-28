@@ -430,6 +430,61 @@ REPORTES = {
             {"nombre": "hasta", "etiqueta": "Hasta", "tipo": "fecha"},
         ],
     },
+    # ---- De control (sql/09_control.sql) ----
+    "control-auditoria": {
+        "categoria": "control",
+        "titulo": "Auditoría de cambios",
+        "procedimiento": "r_ctl_auditoria",
+        "descripcion": "Cambios sobre personas y restricciones con resumen por usuario e importancia.",
+        "roles": _ADMIN,
+        "parametros": [
+            {"nombre": "desde", "etiqueta": "Desde", "tipo": "fecha"},
+            {"nombre": "hasta", "etiqueta": "Hasta", "tipo": "fecha"},
+            {"nombre": "tabla", "etiqueta": "Tabla", "tipo": "opcion", "vacio": "Todas",
+             "opciones": ("PERSONAS", "RESTRICCIONES")},
+        ],
+    },
+    "control-seguridad": {
+        "categoria": "control",
+        "titulo": "Cambios en pases e incidencias",
+        "procedimiento": "r_ctl_seguridad",
+        "descripcion": "Pases e incidencias emitidos, cambiados o borrados, y pases solapados.",
+        "roles": _SEGURIDAD,
+        "parametros": [
+            {"nombre": "dias", "etiqueta": "Días hacia atrás", "tipo": "numero", "vacio": "7"},
+            {"nombre": "nivel", "etiqueta": "Nivel", "tipo": "opcion", "opciones": GRAVEDADES},
+        ],
+    },
+    "control-inhabilitaciones": {
+        "categoria": "control",
+        "titulo": "Historial de inhabilitaciones",
+        "procedimiento": "r_ctl_inhabilitaciones",
+        "descripcion": "Cambios de estado de las inscripciones: quién, cuándo y con cuántas faltas.",
+        "roles": _ASISTENCIA,
+        "parametros": [
+            {"nombre": "id_seccion", "etiqueta": "Sección", "tipo": "seccion", "vacio": "Todas"},
+        ],
+    },
+    "control-presencia": {
+        "categoria": "control",
+        "titulo": "Presencia estimada por zona",
+        "procedimiento": "r_ctl_ocupacion_actual",
+        "descripcion": "Personas que se estima que están hoy en cada zona. Es una estimación: "
+                       "si alguien sale sin leer su QR, la cuenta queda descuadrada.",
+        "roles": _SEGURIDAD,
+        "parametros": [],
+    },
+    "control-asistencias": {
+        "categoria": "control",
+        "titulo": "Cambios de asistencia",
+        "procedimiento": "r_ctl_cambios_asistencia",
+        "descripcion": "Asistencias registradas, corregidas o borradas, con totales por tipo de cambio.",
+        "roles": _ASISTENCIA,
+        "parametros": [
+            {"nombre": "id_seccion", "etiqueta": "Sección", "tipo": "seccion", "vacio": "Todas"},
+            {"nombre": "dias", "etiqueta": "Días hacia atrás", "tipo": "numero", "vacio": "7"},
+        ],
+    },
     # ---- No es uno de los 35: se abre desde la pantalla de una sesion ----
     "asistencia-sesion": {
         "categoria": None,
@@ -600,6 +655,9 @@ ETIQUETAS_COLUMNAS = {
     "pct_si_falta_a_todas": "% si falta a todas", "sesiones_por_cerrar": "Sesiones por cerrar",
     "pct_final": "% final", "personas_hora_pico": "Personas en hora pico",
     "tipo_zona": "Tipo de zona", "primer_acceso": "Primer acceso",
+    "presencia_estimada": "Presencia estimada", "primer_ingreso": "Primer ingreso",
+    "id_registro": "N.º registro", "estado_anterior": "Antes", "estado_nuevo": "Después",
+    "importancia": "Importancia",
 }
 
 

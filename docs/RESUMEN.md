@@ -10,6 +10,8 @@ Una persona pasa por un punto de control (puerta, aula o laboratorio) con **QR +
 
 ## 2. Modelo de datos (18 tablas, 24 claves foráneas)
 
+El diagrama muestra las 18 tablas del sistema. `09_control.sql` agrega 4 tablas de control (`ctl_*`) y 2 temporales (`tmp_ctl_*`), sin claves foráneas.
+
 ```mermaid
 erDiagram
     ESCUELAS ||--o{ ESTUDIANTES : "pertenece"
@@ -197,9 +199,9 @@ Los umbrales se leen de la tabla `parametros`; no están escritos en el código.
 
 **Hora local:** las marcas de tiempo se guardan en hora del servidor (UTC en el contenedor). Los reportes interpretan las fechas como días de la hora local y muestran las horas en `America/Lima` (parámetro `ZONA_HORARIA`, funciones `f_desfase` y `f_hoy_local`).
 
-Además hay 2 reportes específicos que comparan los últimos días con el historial propio, 10 reportes básicos de una sola tabla (`07_reportes_basicos.sql`) y 10 reportes completos (`08_reportes_completos.sql`: paquete `pkg_reportes` con cursores, bucles y colecciones). El catálogo está en `REPORTES.md`. `p_obtener_hora_local` entrega la hora impresa en los PDF.
+Además hay 2 reportes específicos que comparan los últimos días con el historial propio, 10 reportes básicos de una sola tabla (`07_reportes_basicos.sql`) y 10 reportes completos (`08_reportes_completos.sql`: paquete `pkg_reportes` con cursores, bucles y colecciones). Los 5 reportes de control (`09_control.sql`) nacen de triggers: anotan en tablas `ctl_*` lo que pasa con pases, incidencias, inscripciones, accesos y asistencias, y lo entregan mediante vistas, funciones y tablas temporales. El catálogo de los 35 está en `REPORTES.md`. `p_obtener_hora_local` entrega la hora impresa en los PDF.
 
-Total en la base: 19 procedimientos `p_*`, 38 `r_*`, 6 funciones, 1 paquete y 2 triggers, todos válidos.
+Total en la base: 19 procedimientos `p_*`, 43 `r_*`, 10 funciones, 2 paquetes, 7 triggers y 5 vistas, todos válidos.
 
 ## 4. Roles, permisos y tablespaces
 
@@ -238,6 +240,7 @@ Salida real de cada ejecución en `docs/evidencia/` (detalle por etapa en `docs/
 | `etapa7_panel.txt` | 64 pruebas del panel (login, CSRF, permisos por rol y flujos completos), suite completa de 113 pruebas y matriz de pantallas por rol |
 | `tanda0.txt`, `tanda1.txt` | Reconstrucción desde cero y suite completa tras renombrar el script de permisos y tras agregar los PDF |
 | `tanda2.txt` | Suite completa con los 2 específicos nuevos y los 10 completos |
+| `tanda3.txt`, `test_09.txt` | Suite completa con los 5 reportes de control y comparación con y sin los triggers nuevos |
 | `panel/5_*.png`, `panel/6_*.png` | Índice de reportes por categorías y un PDF incrustado, capturados en Firefox |
 | `panel/*.png` | Capturas del panel: dashboard, bitácora, asistencia y pases |
 
@@ -246,7 +249,7 @@ Salida real de cada ejecución en `docs/evidencia/` (detalle por etapa en `docs/
 - **Punto de acceso** (`src/punto_acceso.py`, usuario `u_punto`): lee el QR, llama a `p_verificar_persona`, compara el rostro con OpenCV (LBPH; el umbral sale de `parametros`) y llama a `p_registrar_acceso`. La decisión la toma Oracle; el programa solo informa. Incluye modo `--simular` para probar sin cámara.
 - **Panel web** (`src/app.py`, Flask + plantilla SB Admin): login por rol; cada rol usa su usuario de Oracle y solo ve sus pantallas. Dashboard, personas, bitácora de accesos con filtros, asistencia (programar, cancelar y cerrar sesiones), incidencias, pases, restricciones y reportes.
 - **Reportes**: agrupados en cuatro categorías; cada uno se genera como PDF en memoria (reportlab), se muestra incrustado en la página y se puede descargar en PDF o CSV.
-- **Pruebas**: 163 automáticas (Oracle real y cámara simulada), todas OK.
+- **Pruebas**: 172 automáticas (Oracle real y cámara simulada), todas OK.
 
 ## 7. Cómo reproducir
 
@@ -254,7 +257,7 @@ Salida real de cada ejecución en `docs/evidencia/` (detalle por etapa en `docs/
 # Base de datos (contenedor oracle-xe encendido)
 00_admin.sql (SYSTEM) -> 01_esquema.sql -> 02_datos.sql -> 03_procedimientos.sql
 -> 04_reportes.sql -> 05_triggers.sql -> 07_reportes_basicos.sql
--> 08_reportes_completos.sql -> 10_permisos.sql
+-> 08_reportes_completos.sql -> 09_control.sql -> 10_permisos.sql
 (todos menos 00 como acceso_owner)
 Pruebas SQL: test_03.sql, test_04.sql, test_05_06.sql      Reinicio: 99_reset.sql
 
@@ -271,7 +274,8 @@ cp .env.example .env                     # completar las claves
 - Las marcas de tiempo se guardan en hora del servidor (UTC en este contenedor); las ventanas horarias de `permisos_zona`, los reportes y el panel usan la hora local `America/Lima`. El desfase se calcula con la hora actual, así que no serviría para una zona con cambio de horario (Lima no lo tiene).
 - Un docente solo puede ver reportes; cerrar sesiones es del administrador. Todos los docentes comparten el usuario `u_docente`, así que cada uno ve todas las secciones; separarlos requeriría un usuario por docente.
 - `p_registrar_acceso` no distingue el sentido del punto: un visitante con el pase vencido tampoco puede salir por la puerta de salida.
-- La auditoría cubre `personas` y `restricciones`, no pases ni incidencias.
+- La auditoría (`auditoria`) cubre `personas` y `restricciones`; los pases e incidencias se anotan aparte en las tablas de control.
+- La presencia por zona es una **estimación**: depende de que cada persona lea su QR al salir. Las tablas de control no se depuran solas.
 - Las sesiones se programan y cancelan desde el panel, pero no hay procedimientos para crear secciones ni inscripciones (se cargan por script).
 - El rostro no se registra desde la web: se hace en el punto de acceso (opción 2.3 del menú de consola).
 - La cámara real y el panel en un navegador de escritorio no se probaron: se verificaron con cámara simulada, el cliente de pruebas de Flask y capturas de Firefox sin interfaz (incluida la del PDF incrustado).

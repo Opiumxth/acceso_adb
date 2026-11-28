@@ -1,0 +1,254 @@
+TANDA 3 - 5 reportes de control
+Fecha: 2026-11-27 21:05 -05
+
+1. Los triggers nuevos no cambian el comportamiento
+1a. Carga SIN 09_control.sql (los avisos de 10 son los 5 reportes de control ausentes)
+01_esquema               salida=0 ORA=0 compilacion=0 avisos=0
+02_datos                 salida=0 ORA=0 compilacion=0 avisos=0
+03_procedimientos        salida=0 ORA=0 compilacion=0 avisos=0
+04_reportes              salida=0 ORA=0 compilacion=0 avisos=0
+05_triggers              salida=0 ORA=0 compilacion=0 avisos=0
+07_reportes_basicos      salida=0 ORA=0 compilacion=0 avisos=0
+08_reportes_completos    salida=0 ORA=0 compilacion=0 avisos=0
+10_permisos              salida=0 ORA=0 compilacion=0 avisos=4
+objetos invalidos y errores en user_errors: 0/0
+1b. Carga CON 09_control.sql
+01_esquema               salida=0 ORA=0 compilacion=0 avisos=0
+02_datos                 salida=0 ORA=0 compilacion=0 avisos=0
+03_procedimientos        salida=0 ORA=0 compilacion=0 avisos=0
+04_reportes              salida=0 ORA=0 compilacion=0 avisos=0
+05_triggers              salida=0 ORA=0 compilacion=0 avisos=0
+07_reportes_basicos      salida=0 ORA=0 compilacion=0 avisos=0
+08_reportes_completos    salida=0 ORA=0 compilacion=0 avisos=0
+09_control               salida=0 ORA=0 compilacion=0 avisos=0
+10_permisos              salida=0 ORA=0 compilacion=0 avisos=0
+objetos invalidos y errores en user_errors: 0/0
+1c. Comparacion de las salidas (sin fechas ni horas)
+test_03: 367 lineas sin triggers, 367 con triggers, 0 lineas distintas
+test_05_06: 366 lineas sin triggers, 366 con triggers, 0 lineas distintas
+TOTAL de diferencias: 0
+
+2. Las 113 pruebas originales (test_etapa6 y test_panel actuales)
+objetos invalidos y errores en user_errors: 0/0
+salida=0
+Ran 113 tests in 23.446s
+
+OK
+2b. Los mismos archivos del commit 1842232, SIN modificar (se esperan 4 fallas: catalogo antiguo de 9 reportes)
+objetos invalidos y errores en user_errors: 0/0
+FAIL: test_los_reportes_por_rol_coinciden_con_los_permisos_de_oracle
+FAIL: test_cada_reporte_se_ejecuta_con_el_usuario_oracle_de_su_rol
+FAIL: test_el_indice_muestra_los_reportes_del_rol (rol='admin')
+FAIL: test_el_indice_muestra_los_reportes_del_rol (rol='docente')
+Ran 113 tests in 20.048s
+FAILED (failures=4)
+
+3. Reconstruccion desde cero y suite completa
+01_esquema               salida=0 ORA=0 compilacion=0 avisos=0
+02_datos                 salida=0 ORA=0 compilacion=0 avisos=0
+03_procedimientos        salida=0 ORA=0 compilacion=0 avisos=0
+04_reportes              salida=0 ORA=0 compilacion=0 avisos=0
+05_triggers              salida=0 ORA=0 compilacion=0 avisos=0
+07_reportes_basicos      salida=0 ORA=0 compilacion=0 avisos=0
+08_reportes_completos    salida=0 ORA=0 compilacion=0 avisos=0
+09_control               salida=0 ORA=0 compilacion=0 avisos=0
+10_permisos              salida=0 ORA=0 compilacion=0 avisos=0
+objetos invalidos y errores en user_errors: 0/0
+
+test_03      salida=0  lineas ORA-=0  ORA-00942=0  PLS-00201=0  menciones ORA-200xx=9  compilacion=0
+test_04      salida=0  lineas ORA-=0  ORA-00942=0  PLS-00201=0  menciones ORA-200xx=6  compilacion=0
+test_05_06   salida=0  lineas ORA-=29  ORA-00942=7  PLS-00201=11  menciones ORA-200xx=0  compilacion=0
+test_07      salida=0  lineas ORA-=10  ORA-00942=0  PLS-00201=5  menciones ORA-200xx=10  compilacion=0
+test_08      salida=0  lineas ORA-=9  ORA-00942=0  PLS-00201=4  menciones ORA-200xx=14  compilacion=0
+test_09      salida=0  lineas ORA-=9  ORA-00942=1  PLS-00201=4  menciones ORA-200xx=7  compilacion=0
+python: salida=0
+----------------------------------------------------------------------
+Ran 172 tests in 36.003s
+
+OK
+172
+
+RESULTADO K02: OK
+RESULTADO K01: OK (importancias baja, media y alta)
+RESULTADO K03: OK
+RESULTADO K05: OK
+RESULTADO K04: OK
+RESULTADO C03: OK, la vista previa coincide en 5 de 5
+
+En test_05_06 a test_09 las lineas ORA- son permisos denegados esperados.
+
+4. Detalle de las pruebas de Python
+test_borrar_archivos_solo_toca_la_carpeta_de_datos (test_etapa6.TestArchivosBiometricos.test_borrar_archivos_solo_toca_la_carpeta_de_datos) ... ok
+test_clave_incorrecta_por_parametro (test_etapa6.TestConexion.test_clave_incorrecta_por_parametro) ... ok
+test_sesion_de_u_punto_con_esquema_del_dueno (test_etapa6.TestConexion.test_sesion_de_u_punto_con_esquema_del_dueno) ... ok
+test_sin_clave_se_avisa_con_un_error_claro (test_etapa6.TestConexion.test_sin_clave_se_avisa_con_un_error_claro) ... ok
+test_u_punto_no_puede_leer_tablas (test_etapa6.TestConexion.test_u_punto_no_puede_leer_tablas) ... ok
+test_codigo_invalido_no_se_acepta_en_rutas (test_etapa6.TestConfig.test_codigo_invalido_no_se_acepta_en_rutas) ... ok
+test_env_conserva_el_numeral_dentro_de_la_clave (test_etapa6.TestConfig.test_env_conserva_el_numeral_dentro_de_la_clave) ... ok
+test_rol_desconocido (test_etapa6.TestConfig.test_rol_desconocido) ... ok
+test_rutas_biometricas_dentro_de_datos (test_etapa6.TestConfig.test_rutas_biometricas_dentro_de_datos) ... ok
+test_usuarios_por_defecto (test_etapa6.TestConfig.test_usuarios_por_defecto) ... ok
+test_camara_que_falla_termina_sin_error (test_etapa6.TestLecturaQR.test_camara_que_falla_termina_sin_error) ... ok
+test_lee_el_codigo_de_un_qr (test_etapa6.TestLecturaQR.test_lee_el_codigo_de_un_qr) ... ok
+test_sin_qr_vence_el_tiempo_y_devuelve_none (test_etapa6.TestLecturaQR.test_sin_qr_vence_el_tiempo_y_devuelve_none) ... ok
+test_codigo_inexistente_no_pide_el_rostro (test_etapa6.TestProcesarLectura.test_codigo_inexistente_no_pide_el_rostro) ... ok
+test_ejecutar_acceso_cancelado_con_esc (test_etapa6.TestProcesarLectura.test_ejecutar_acceso_cancelado_con_esc) ... ok
+test_ejecutar_acceso_imprime_el_resultado (test_etapa6.TestProcesarLectura.test_ejecutar_acceso_imprime_el_resultado) ... ok
+test_ejecutar_acceso_sin_qr (test_etapa6.TestProcesarLectura.test_ejecutar_acceso_sin_qr) ... ok
+test_linea_de_comandos_con_simulacion (test_etapa6.TestProcesarLectura.test_linea_de_comandos_con_simulacion) ... ok
+test_persona_activa_se_verifica_con_el_umbral_de_la_base (test_etapa6.TestProcesarLectura.test_persona_activa_se_verifica_con_el_umbral_de_la_base) ... ok
+test_persona_inactiva_no_pide_el_rostro (test_etapa6.TestProcesarLectura.test_persona_inactiva_no_pide_el_rostro) ... ok
+test_persona_restringida_llega_a_la_regla_de_restriccion (test_etapa6.TestProcesarLectura.test_persona_restringida_llega_a_la_regla_de_restriccion) ... ok
+test_punto_inexistente_se_informa_sin_romper (test_etapa6.TestProcesarLectura.test_punto_inexistente_se_informa_sin_romper) ... ok
+test_rostro_que_no_coincide (test_etapa6.TestProcesarLectura.test_rostro_que_no_coincide) ... ok
+test_zona_no_autorizada (test_etapa6.TestProcesarLectura.test_zona_no_autorizada) ... ok
+test_alta_con_biometria_exitosa (test_etapa6.TestRegistroPersonas.test_alta_con_biometria_exitosa) ... ok
+test_ciclo_completo_alta_edicion_busqueda_y_eliminacion (test_etapa6.TestRegistroPersonas.test_ciclo_completo_alta_edicion_busqueda_y_eliminacion) ... ok
+test_codigo_duplicado_es_error_controlado (test_etapa6.TestRegistroPersonas.test_codigo_duplicado_es_error_controlado) ... ok
+test_enrolar_persona_existente_usa_su_codigo (test_etapa6.TestRegistroPersonas.test_enrolar_persona_existente_usa_su_codigo) ... ok
+test_enrolar_persona_que_no_existe (test_etapa6.TestRegistroPersonas.test_enrolar_persona_que_no_existe) ... ok
+test_estudiante_se_guarda_con_su_subtipo (test_etapa6.TestRegistroPersonas.test_estudiante_se_guarda_con_su_subtipo) ... ok
+test_listado_de_escuelas (test_etapa6.TestRegistroPersonas.test_listado_de_escuelas) ... ok
+test_si_falla_la_biometria_se_deshace_el_alta (test_etapa6.TestRegistroPersonas.test_si_falla_la_biometria_se_deshace_el_alta) ... ok
+test_si_la_captura_lanza_una_excepcion_tambien_se_deshace (test_etapa6.TestRegistroPersonas.test_si_la_captura_lanza_una_excepcion_tambien_se_deshace) ... ok
+test_un_duplicado_no_borra_a_la_persona_original (test_etapa6.TestRegistroPersonas.test_un_duplicado_no_borra_a_la_persona_original) ... ok
+test_nombre_de_procedimiento_se_valida (test_etapa6.TestRepositorio.test_nombre_de_procedimiento_se_valida) ... ok
+test_parametro_inexistente_da_error_controlado (test_etapa6.TestRepositorio.test_parametro_inexistente_da_error_controlado) ... ok
+test_punto_inexistente_es_error_controlado (test_etapa6.TestRepositorio.test_punto_inexistente_es_error_controlado) ... ok
+test_registrar_acceso_permitido_y_denegado_no_es_error (test_etapa6.TestRepositorio.test_registrar_acceso_permitido_y_denegado_no_es_error) ... ok
+test_u_punto_no_puede_usar_procedimientos_de_otro_rol (test_etapa6.TestRepositorio.test_u_punto_no_puede_usar_procedimientos_de_otro_rol) ... ok
+test_umbral_lbph_viene_de_la_tabla_parametros (test_etapa6.TestRepositorio.test_umbral_lbph_viene_de_la_tabla_parametros) ... ok
+test_verificar_persona_existente (test_etapa6.TestRepositorio.test_verificar_persona_existente) ... ok
+test_verificar_persona_inexistente (test_etapa6.TestRepositorio.test_verificar_persona_inexistente) ... ok
+test_acotar_valores_enormes_o_infinitos (test_etapa6.TestVerificarRostro.test_acotar_valores_enormes_o_infinitos) ... ok
+test_camara_que_no_entrega_imagen (test_etapa6.TestVerificarRostro.test_camara_que_no_entrega_imagen) ... ok
+test_coincide_con_el_rostro_del_modelo (test_etapa6.TestVerificarRostro.test_coincide_con_el_rostro_del_modelo) ... ok
+test_modelo_danado_se_trata_como_sin_modelo (test_etapa6.TestVerificarRostro.test_modelo_danado_se_trata_como_sin_modelo) ... ok
+test_no_coincide_con_otro_rostro_y_la_confianza_cabe_en_la_base (test_etapa6.TestVerificarRostro.test_no_coincide_con_otro_rostro_y_la_confianza_cabe_en_la_base) ... ok
+test_sin_modelo (test_etapa6.TestVerificarRostro.test_sin_modelo) ... ok
+test_sin_rostro_en_la_imagen (test_etapa6.TestVerificarRostro.test_sin_rostro_en_la_imagen) ... ok
+test_filtro_por_resultado (test_panel.TestAccesos.test_filtro_por_resultado) ... ok
+test_filtro_por_texto_y_zona (test_panel.TestAccesos.test_filtro_por_texto_y_zona) ... ok
+test_la_bitacora_trae_los_ultimos_dias (test_panel.TestAccesos.test_la_bitacora_trae_los_ultimos_dias) ... ok
+test_rango_de_fechas_al_reves_se_informa (test_panel.TestAccesos.test_rango_de_fechas_al_reves_se_informa) ... ok
+test_se_avisa_cuando_hay_mas_filas_que_el_maximo (test_panel.TestAccesos.test_se_avisa_cuando_hay_mas_filas_que_el_maximo) ... ok
+test_un_acceso_leido_en_el_punto_aparece_en_la_bitacora (test_panel.TestAccesos.test_un_acceso_leido_en_el_punto_aparece_en_la_bitacora) ... ok
+test_detalle_de_una_seccion (test_panel.TestAsistencia.test_detalle_de_una_seccion) ... ok
+test_detalle_de_una_sesion_cerrada (test_panel.TestAsistencia.test_detalle_de_una_sesion_cerrada) ... ok
+test_el_boton_de_cerrar_aparece_solo_para_el_admin_en_sesiones_abiertas (test_panel.TestAsistencia.test_el_boton_de_cerrar_aparece_solo_para_el_admin_en_sesiones_abiertas) ... ok
+test_errores_al_programar (test_panel.TestAsistencia.test_errores_al_programar) ... ok
+test_listado_de_secciones (test_panel.TestAsistencia.test_listado_de_secciones) ... ok
+test_no_se_puede_cerrar_dos_veces_ni_cancelar_una_cerrada (test_panel.TestAsistencia.test_no_se_puede_cerrar_dos_veces_ni_cancelar_una_cerrada) ... ok
+test_programar_y_cancelar_una_sesion (test_panel.TestAsistencia.test_programar_y_cancelar_una_sesion) ... ok
+test_una_seccion_inexistente_responde_404_sin_dejar_avisos_colgados (test_panel.TestAsistencia.test_una_seccion_inexistente_responde_404_sin_dejar_avisos_colgados) ... ok
+test_bloqueo_tras_varios_intentos_fallidos (test_panel.TestAutenticacion.test_bloqueo_tras_varios_intentos_fallidos) ... ok
+test_clave_incorrecta_no_inicia_sesion (test_panel.TestAutenticacion.test_clave_incorrecta_no_inicia_sesion) ... ok
+test_cookie_de_sesion_httponly_y_samesite (test_panel.TestAutenticacion.test_cookie_de_sesion_httponly_y_samesite) ... ok
+test_el_destino_despues_del_login_solo_puede_ser_interno (test_panel.TestAutenticacion.test_el_destino_despues_del_login_solo_puede_ser_interno) ... ok
+test_el_destino_interno_se_respeta (test_panel.TestAutenticacion.test_el_destino_interno_se_respeta) ... ok
+test_login_y_logout (test_panel.TestAutenticacion.test_login_y_logout) ... ok
+test_post_sin_token_csrf_se_rechaza (test_panel.TestAutenticacion.test_post_sin_token_csrf_se_rechaza) ... ok
+test_rol_inexistente (test_panel.TestAutenticacion.test_rol_inexistente) ... ok
+test_sin_sesion_se_redirige_al_login (test_panel.TestAutenticacion.test_sin_sesion_se_redirige_al_login) ... ok
+test_conversion_de_hora_local_a_hora_del_servidor (test_panel.TestDashboard.test_conversion_de_hora_local_a_hora_del_servidor) ... ok
+test_dashboard_de_admin_y_vigilante (test_panel.TestDashboard.test_dashboard_de_admin_y_vigilante) ... ok
+test_dashboard_del_docente_lista_secciones (test_panel.TestDashboard.test_dashboard_del_docente_lista_secciones) ... ok
+test_el_resumen_usa_la_hora_local_del_campus (test_panel.TestDashboard.test_el_resumen_usa_la_hora_local_del_campus) ... ok
+test_errores_de_registro (test_panel.TestIncidencias.test_errores_de_registro) ... ok
+test_estado_no_valido (test_panel.TestIncidencias.test_estado_no_valido) ... ok
+test_incidencia_inexistente (test_panel.TestIncidencias.test_incidencia_inexistente) ... ok
+test_las_incidencias_se_ordenan_por_gravedad (test_panel.TestIncidencias.test_las_incidencias_se_ordenan_por_gravedad) ... ok
+test_registrar_revisar_y_resolver (test_panel.TestIncidencias.test_registrar_revisar_y_resolver) ... ok
+test_el_pase_emitido_en_el_panel_abre_la_puerta_en_el_punto_de_control (test_panel.TestPases.test_el_pase_emitido_en_el_panel_abre_la_puerta_en_el_punto_de_control) ... ok
+test_emitir_y_revocar_un_pase (test_panel.TestPases.test_emitir_y_revocar_un_pase) ... ok
+test_errores_al_emitir (test_panel.TestPases.test_errores_al_emitir) ... ok
+test_un_codigo_con_html_se_muestra_escapado (test_panel.TestPases.test_un_codigo_con_html_se_muestra_escapado) ... ok
+test_acciones_de_escritura_prohibidas (test_panel.TestPermisosPorRol.test_acciones_de_escritura_prohibidas) ... ok
+test_el_menu_muestra_solo_lo_permitido (test_panel.TestPermisosPorRol.test_el_menu_muestra_solo_lo_permitido) ... ok
+test_matriz_de_pantallas (test_panel.TestPermisosPorRol.test_matriz_de_pantallas) ... ok
+test_paginas_inexistentes_y_parametros_invalidos (test_panel.TestPermisosPorRol.test_paginas_inexistentes_y_parametros_invalidos) ... ok
+test_alta_de_estudiante_con_escuela_y_ciclo (test_panel.TestPersonas.test_alta_de_estudiante_con_escuela_y_ciclo) ... ok
+test_alta_edicion_y_eliminacion (test_panel.TestPersonas.test_alta_edicion_y_eliminacion) ... ok
+test_codigo_duplicado (test_panel.TestPersonas.test_codigo_duplicado) ... ok
+test_el_vigilante_solo_busca (test_panel.TestPersonas.test_el_vigilante_solo_busca) ... ok
+test_errores_de_validacion_se_muestran_sin_romper_la_pagina (test_panel.TestPersonas.test_errores_de_validacion_se_muestran_sin_romper_la_pagina) ... ok
+test_listado_y_filtros (test_panel.TestPersonas.test_listado_y_filtros) ... ok
+test_los_datos_del_usuario_se_escapan (test_panel.TestPersonas.test_los_datos_del_usuario_se_escapan) ... ok
+test_cada_pantalla_tiene_al_menos_un_rol (test_panel.TestReglasDelPanel.test_cada_pantalla_tiene_al_menos_un_rol) ... ok
+test_clave_incorrecta_o_rol_sin_clave (test_panel.TestReglasDelPanel.test_clave_incorrecta_o_rol_sin_clave) ... ok
+test_conversion_de_parametros (test_panel.TestReglasDelPanel.test_conversion_de_parametros) ... ok
+test_csv_neutraliza_formulas (test_panel.TestReglasDelPanel.test_csv_neutraliza_formulas) ... ok
+test_el_menu_se_filtra_por_rol (test_panel.TestReglasDelPanel.test_el_menu_se_filtra_por_rol) ... ok
+test_formato_de_celdas (test_panel.TestReglasDelPanel.test_formato_de_celdas) ... ok
+test_los_reportes_por_rol_coinciden_con_los_permisos_de_oracle (test_panel.TestReglasDelPanel.test_los_reportes_por_rol_coinciden_con_los_permisos_de_oracle) ... ok
+test_cada_reporte_se_ejecuta_con_el_usuario_oracle_de_su_rol (test_panel.TestReportes.test_cada_reporte_se_ejecuta_con_el_usuario_oracle_de_su_rol) ... ok
+test_contenido_de_algunos_reportes (test_panel.TestReportes.test_contenido_de_algunos_reportes) ... ok
+test_descarga_csv (test_panel.TestReportes.test_descarga_csv) ... ok
+test_el_indice_muestra_los_reportes_del_rol (test_panel.TestReportes.test_el_indice_muestra_los_reportes_del_rol) ... ok
+test_parametros_invalidos_se_informan (test_panel.TestReportes.test_parametros_invalidos_se_informan) ... ok
+test_un_rol_no_ejecuta_reportes_de_otro (test_panel.TestReportes.test_un_rol_no_ejecuta_reportes_de_otro) ... ok
+test_errores_al_registrar (test_panel.TestRestricciones.test_errores_al_registrar) ... ok
+test_no_se_levanta_dos_veces (test_panel.TestRestricciones.test_no_se_levanta_dos_veces) ... ok
+test_una_persona_no_puede_tener_dos_restricciones_vigentes (test_panel.TestRestricciones.test_una_persona_no_puede_tener_dos_restricciones_vigentes) ... ok
+test_una_restriccion_registrada_en_el_panel_bloquea_en_el_punto_de_control (test_panel.TestRestricciones.test_una_restriccion_registrada_en_el_panel_bloquea_en_el_punto_de_control) ... ok
+test_b01_totales_coinciden_con_la_lista_de_personas (test_reportes_basicos.TestReportesBasicos.test_b01_totales_coinciden_con_la_lista_de_personas) ... ok
+test_b02_acumulado_y_ventana (test_reportes_basicos.TestReportesBasicos.test_b02_acumulado_y_ventana) ... ok
+test_b03_solo_activos_y_dni_oculto (test_reportes_basicos.TestReportesBasicos.test_b03_solo_activos_y_dni_oculto) ... ok
+test_b04_filtro_de_fechas (test_reportes_basicos.TestReportesBasicos.test_b04_filtro_de_fechas) ... ok
+test_b04_y_b05_son_coherentes_entre_si (test_reportes_basicos.TestReportesBasicos.test_b04_y_b05_son_coherentes_entre_si) ... ok
+test_b06_total_coincide_con_r_incidencias (test_reportes_basicos.TestReportesBasicos.test_b06_total_coincide_con_r_incidencias) ... ok
+test_b07_clasificacion_y_vigentes (test_reportes_basicos.TestReportesBasicos.test_b07_clasificacion_y_vigentes) ... ok
+test_b08_zonas (test_reportes_basicos.TestReportesBasicos.test_b08_zonas) ... ok
+test_b09_sesiones_por_estado (test_reportes_basicos.TestReportesBasicos.test_b09_sesiones_por_estado) ... ok
+test_b10_registra_al_usuario_que_hizo_el_cambio (test_reportes_basicos.TestReportesBasicos.test_b10_registra_al_usuario_que_hizo_el_cambio) ... ok
+test_columnas_filas_y_permisos_de_cada_reporte (test_reportes_basicos.TestReportesBasicos.test_columnas_filas_y_permisos_de_cada_reporte) ... ok
+test_los_reportes_no_modifican_datos (test_reportes_basicos.TestReportesBasicos.test_los_reportes_no_modifican_datos) ... ok
+test_parametros_invalidos (test_reportes_basicos.TestReportesBasicos.test_parametros_invalidos) ... ok
+test_estudiantes_que_superan_su_asistencia (test_reportes_completos.TestComparacionConElHistorial.test_estudiantes_que_superan_su_asistencia) ... ok
+test_secciones_que_superan_su_historial (test_reportes_completos.TestComparacionConElHistorial.test_secciones_que_superan_su_historial) ... ok
+test_c01_ficha (test_reportes_completos.TestCompletos.test_c01_ficha) ... ok
+test_c02_la_proyeccion_cumple_la_regla_del_limite (test_reportes_completos.TestCompletos.test_c02_la_proyeccion_cumple_la_regla_del_limite) ... ok
+test_c03_sumas_coherentes (test_reportes_completos.TestCompletos.test_c03_sumas_coherentes) ... ok
+test_c04_indice_coincide_con_la_asistencia_de_la_seccion (test_reportes_completos.TestCompletos.test_c04_indice_coincide_con_la_asistencia_de_la_seccion) ... ok
+test_c05_totales_coinciden_con_los_accesos (test_reportes_completos.TestCompletos.test_c05_totales_coinciden_con_los_accesos) ... ok
+test_c06_detecta_patrones_provocados (test_reportes_completos.TestCompletos.test_c06_detecta_patrones_provocados) ... ok
+test_c07_un_renglon_por_inscrito (test_reportes_completos.TestCompletos.test_c07_un_renglon_por_inscrito) ... ok
+test_c08_coincide_con_la_decision_real_de_p_registrar_acceso (test_reportes_completos.TestCompletos.test_c08_coincide_con_la_decision_real_de_p_registrar_acceso) ... ok
+test_c09_ocupacion (test_reportes_completos.TestCompletos.test_c09_ocupacion) ... ok
+test_c10_coincide_con_otros_reportes (test_reportes_completos.TestCompletos.test_c10_coincide_con_otros_reportes) ... ok
+test_columnas_filas_y_permisos (test_reportes_completos.TestContrato.test_columnas_filas_y_permisos) ... ok
+test_el_paquete_no_es_accesible_para_los_roles (test_reportes_completos.TestContrato.test_el_paquete_no_es_accesible_para_los_roles) ... ok
+test_no_modifican_datos (test_reportes_completos.TestContrato.test_no_modifican_datos) ... ok
+test_parametros_invalidos (test_reportes_completos.TestContrato.test_parametros_invalidos) ... ok
+test_columnas_y_permisos (test_reportes_control.TestReportesDeControl.test_columnas_y_permisos) ... ok
+test_k01_auditoria (test_reportes_control.TestReportesDeControl.test_k01_auditoria) ... ok
+test_k02_pases_e_incidencias (test_reportes_control.TestReportesDeControl.test_k02_pases_e_incidencias) ... ok
+test_k03_inhabilitaciones (test_reportes_control.TestReportesDeControl.test_k03_inhabilitaciones) ... ok
+test_k04_presencia_estimada (test_reportes_control.TestReportesDeControl.test_k04_presencia_estimada) ... ok
+test_k05_las_faltas_del_cierre_quedan_anotadas (test_reportes_control.TestReportesDeControl.test_k05_las_faltas_del_cierre_quedan_anotadas) ... ok
+test_las_filas_se_leen_antes_del_commit_y_del_cierre (test_reportes_control.TestReportesDeControl.test_las_filas_se_leen_antes_del_commit_y_del_cierre) ... ok
+test_ningun_rol_toca_las_tablas_ni_el_paquete_de_control (test_reportes_control.TestReportesDeControl.test_ningun_rol_toca_las_tablas_ni_el_paquete_de_control) ... ok
+test_parametros_invalidos (test_reportes_control.TestReportesDeControl.test_parametros_invalidos) ... ok
+test_el_generador_no_arma_nombres_con_texto_del_usuario (test_reportes_pdf.TestCatalogo.test_el_generador_no_arma_nombres_con_texto_del_usuario) ... ok
+test_entradas_bien_formadas (test_reportes_pdf.TestCatalogo.test_entradas_bien_formadas) ... ok
+test_los_35_reportes_en_sus_categorias (test_reportes_pdf.TestCatalogo.test_los_35_reportes_en_sus_categorias) ... ok
+test_tipos_numero_y_codigo (test_reportes_pdf.TestCatalogo.test_tipos_numero_y_codigo) ... ok
+test_celdas_enormes_muchas_columnas_y_caracteres_raros (test_reportes_pdf.TestGeneradorPDF.test_celdas_enormes_muchas_columnas_y_caracteres_raros) ... ok
+test_empieza_y_termina_como_un_pdf (test_reportes_pdf.TestGeneradorPDF.test_empieza_y_termina_como_un_pdf) ... ok
+test_los_datos_no_se_interpretan_como_etiquetas (test_reportes_pdf.TestGeneradorPDF.test_los_datos_no_se_interpretan_como_etiquetas) ... ok
+test_sin_filas_y_limite_de_filas (test_reportes_pdf.TestGeneradorPDF.test_sin_filas_y_limite_de_filas) ... ok
+test_titulo_fecha_parametros_tabla_y_numero_de_pagina (test_reportes_pdf.TestGeneradorPDF.test_titulo_fecha_parametros_tabla_y_numero_de_pagina) ... ok
+test_varias_paginas_numeradas (test_reportes_pdf.TestGeneradorPDF.test_varias_paginas_numeradas) ... ok
+test_cada_reporte_y_rol (test_reportes_pdf.TestPDFEnElPanel.test_cada_reporte_y_rol) ... ok
+test_descarga (test_reportes_pdf.TestPDFEnElPanel.test_descarga) ... ok
+test_el_docente_no_ve_reportes_de_seguridad (test_reportes_pdf.TestPDFEnElPanel.test_el_docente_no_ve_reportes_de_seguridad) ... ok
+test_el_indice_agrupa_en_cuatro_categorias (test_reportes_pdf.TestPDFEnElPanel.test_el_indice_agrupa_en_cuatro_categorias) ... ok
+test_el_pdf_recibe_hora_local_y_parametros_legibles (test_reportes_pdf.TestPDFEnElPanel.test_el_pdf_recibe_hora_local_y_parametros_legibles) ... ok
+test_la_pagina_incrusta_el_pdf_con_sus_botones (test_reportes_pdf.TestPDFEnElPanel.test_la_pagina_incrusta_el_pdf_con_sus_botones) ... ok
+test_los_roles_del_catalogo_coinciden_con_oracle (test_reportes_pdf.TestPDFEnElPanel.test_los_roles_del_catalogo_coinciden_con_oracle) ... ok
+test_parametros_ajenos_no_llegan_a_los_enlaces (test_reportes_pdf.TestPDFEnElPanel.test_parametros_ajenos_no_llegan_a_los_enlaces) ... ok
+test_parametros_invalidos_dan_400 (test_reportes_pdf.TestPDFEnElPanel.test_parametros_invalidos_dan_400) ... ok
+test_reporte_inexistente_y_sin_sesion (test_reportes_pdf.TestPDFEnElPanel.test_reporte_inexistente_y_sin_sesion) ... ok
+test_sin_ejecutar_o_con_error_no_hay_visor (test_reportes_pdf.TestPDFEnElPanel.test_sin_ejecutar_o_con_error_no_hay_visor) ... ok
+Ran 172 tests in 36.003s
+OK

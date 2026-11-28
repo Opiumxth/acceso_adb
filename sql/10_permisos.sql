@@ -8,7 +8,7 @@ whenever sqlerror continue
 -- =====================================================================
 -- 10_permisos.sql
 -- Permisos de los roles. Ejecutar como ACCESO_OWNER AL FINAL, despues de
--- 01 a 05 y 07 (y 08 y 09 cuando existan).
+-- 01 a 05 y 07 a 09.
 --   docker cp sql/10_permisos.sql oracle-xe:/tmp/10_permisos.sql
 --   docker exec -i oracle-xe sqlplus -s 'acceso_owner/"Owner#2026"@XEPDB1' @/tmp/10_permisos.sql
 --
@@ -133,6 +133,11 @@ begin
     conceder('r_patrones_sospechosos',             'rol_vigilante');
     conceder('r_zonas_permitidas_ahora',           'rol_vigilante');
     conceder('r_ocupacion_vs_aforo',               'rol_vigilante');
+    -- 09: de control (r_ctl_auditoria es solo del admin)
+    conceder('r_ctl_seguridad',                    'rol_vigilante');
+    conceder('r_ctl_ocupacion_actual',             'rol_vigilante');
+    conceder('r_ctl_inhabilitaciones',             'rol_docente');
+    conceder('r_ctl_cambios_asistencia',           'rol_docente');
 end;
 /
 

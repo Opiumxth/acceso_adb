@@ -9,12 +9,12 @@ Requisito del profesor: 35 reportes, cada uno mostrado en un PDF incrustado en l
 | Completos | 10 | programas PL/SQL (procedimientos y funciones) con los controles vistos en clase | `sql/08_reportes_completos.sql` |
 | De control | 5 | creados a partir de disparadores, con tablas de control, vistas y temporales | `sql/09_control.sql` |
 
-Estado: **10 basicos, 10 especificos y 10 completos disponibles en el panel como PDF.** Faltan los 5 de control.
+Estado: **los 35 reportes estan disponibles en el panel como PDF.**
 
 ## Supuestos
 
 1. **"Controles vistos"** = cursores explicitos, `LOOP`/`WHILE`/`FOR`, `IF`/`CASE`, excepciones, funciones, procedimientos, colecciones con `BULK COLLECT` y un paquete.
-2. **Tablas temporales (reportes de control).** Los triggers escriben en tablas de control permanentes (`ctl_*`), porque una tabla temporal global solo guarda datos dentro de la sesion que los escribio y el panel usa otra sesion. El reporte puede procesar con una tabla temporal global (`ON COMMIT DELETE ROWS`) y una vista. Consecuencia: esos `r_ctl_*` **no hacen `commit`**; el cursor debe leerse antes de cualquier `commit` o cierre de conexion.
+2. **Tablas temporales (reportes de control).** Los triggers escriben en tablas de control permanentes (`ctl_*`), porque una tabla temporal global solo guarda datos dentro de la sesion que los escribio y el panel usa otra sesion. `r_ctl_auditoria` y `r_ctl_cambios_asistencia` arman su resultado en una temporal global (`ON COMMIT DELETE ROWS`), asi que **no hacen `commit`**: el cursor debe leerse antes de cualquier `commit` o cierre de conexion.
 3. **Permisos.** `grant execute` sobre un paquete es todo o nada, asi que cada reporte completo es un `r_*` suelto que llama a `pkg_reportes`; el paquete no se otorga a ningun rol.
 4. **Orden de scripts.** Se cargan en orden numerico: `00` a `05`, `07`, `08`, `09` y **`10_permisos.sql` al final**, porque otorga los permisos de todos los reportes. `10` es re-ejecutable y avisa si un objeto aun no existe.
 5. **Reportes que no cuentan** (siguen existiendo para el panel): `r_accesos_bitacora`, `r_asistencia_sesion` (tambien en PDF, desde la pantalla de una sesion) y los catalogos (`r_escuelas`, `r_zonas`, `r_secciones`, `r_sesiones`, `r_restricciones`, `r_resumen_hoy`).
@@ -70,6 +70,30 @@ Limites que conviene decir:
 - C08 no verifica el rostro; repite las demas reglas de `p_registrar_acceso`. Si esas reglas cambian, hay que cambiar tambien `f_puede_acceder`.
 - C09 cuenta quienes **ingresaron** en cada hora, no cuanto tiempo se quedaron. Con la fecha de hoy los datos de prueba solo tienen movimientos en la puerta (sin aforo): para mostrarlo, elegir una fecha con clases, por ejemplo siete dias antes de la carga.
 
+## De control
+
+Nacen de disparadores. Estan en `sql/09_control.sql`. El camino es siempre el mismo: **cambio en una tabla -> trigger -> tabla de control -> vista -> procedimiento `r_ctl_*`**. Los triggers solo anotan: nunca cambian ni rechazan la operacion original.
+
+| # | Reporte | Trigger(s) y tabla de control | Otras piezas | Parametros | Rol | Como explicarlo |
+|---|---|---|---|---|---|---|
+| K01 | `r_ctl_auditoria` | `trg_aud_personas`, `trg_aud_restricciones` (05) sobre `auditoria` | vista `v_ctl_auditoria`, `f_ctl_importancia`, temporal `tmp_ctl_auditoria` | desde, hasta, tabla | A | Quien cambio personas o restricciones, que tan delicado fue y un resumen por usuario. |
+| K02 | `r_ctl_seguridad` | `trg_ctl_incidencias`, `trg_ctl_pases` (compuesto) en `ctl_cambios_seguridad` | vista `v_ctl_seguridad` | dias (def. 7), nivel | A, V | Todo lo que paso con pases e incidencias, y avisa si un visitante tiene dos pases a la vez. |
+| K03 | `r_ctl_inhabilitaciones` | `trg_ctl_inhabilitaciones` en `ctl_inhabilitaciones` | vista `v_ctl_inhabilitaciones`, `f_ctl_pct` | seccion | A, D | Cuando quedo inhabilitado cada estudiante y con cuantas faltas. |
+| K04 | `r_ctl_ocupacion_actual` | `trg_ctl_presencia` en `ctl_presencia` | `pkg_control`, vista `v_ocupacion_actual`, `f_ctl_nivel_ocupacion` | ninguno | A, V | Presencia estimada por zona frente al aforo, actualizada con cada acceso. |
+| K05 | `r_ctl_cambios_asistencia` | `trg_ctl_asistencias` en `ctl_cambios_asistencia` | vista `v_ctl_cambios_asistencia`, `f_ctl_tipo_cambio`, temporal `tmp_ctl_asistencia` | seccion, dias (def. 7) | A, D | Quien registro, corrigio o borro asistencias. |
+
+### Presencia estimada (K04) y su limite
+
+Reglas: una lectura permitida en un punto de **entrada** marca a la persona en el campus; en uno de **salida** la retira de todas las zonas; en un punto **mixto** la primera lectura es entrada y la siguiente salida, y entrar a un ambiente la saca del anterior. Solo cuenta el dia de hoy.
+
+**Es una estimacion.** Si alguien sale sin leer su QR (puntos mixtos o puerta), la cuenta queda descuadrada hasta el dia siguiente, y una lectura repetida se interpreta como salida. Al cargar `09` se reconstruye con los accesos de hoy, porque ocurrieron antes de que existiera el trigger.
+
+### Otros limites
+
+- Las tablas `ctl_*` solo contienen cambios **posteriores** a la carga de `09`: en una base recien cargada casi todo esta vacio. `sql/demo_control.sql` (opcional) genera cambios reales para la demostracion.
+- K02 considera solapados dos pases activos del mismo visitante cuyos horarios se cruzan. No lo impide: solo lo avisa.
+- Un trigger forma parte de la misma transaccion: si la operacion se deshace (`rollback`), la anotacion tambien.
+
 ## Basicos (Etapa 1)
 
 Todos son `r_xxx(..., o_cursor out sys_refcursor)`, validan con `-20001`/`-20002` y envuelven errores inesperados en `-20099`. Roles: A = administrador, V = vigilante, D = docente.
@@ -97,3 +121,5 @@ Notas:
 - `tests/test_reportes_pdf.py` (21 pruebas, salida en `docs/evidencia/tanda1.txt`): el PDF empieza con `%PDF`, estado 200, permisos de cada reporte por rol (en el panel y en Oracle), parametros invalidos, escape de datos y paginas.
 - `sql/test_08.sql`: E09, E10 y los 10 completos, 14 errores controlados, permisos, y una seccion temporal que comprueba que C03 coincide con `p_cerrar_sesion` (5 de 5) y cubre los casos de C07.
 - `tests/test_reportes_completos.py` (16 pruebas, salida en `docs/evidencia/tanda2.txt`): columnas, permisos, errores y resultados contrastados con otros reportes; C08 se compara con la decision real de `p_registrar_acceso` (8 personas por 6 zonas).
+- `sql/test_09.sql` (salida en `docs/evidencia/test_09.txt`): dispara los cinco controles con operaciones reales e imprime `RESULTADO K01` a `K05: OK`; muestra que la temporal se vacia con el `commit`.
+- `tests/test_reportes_control.py` (9 pruebas, salida en `docs/evidencia/tanda3.txt`): lectura por `repositorio.py` antes del commit y del cierre, permisos, errores y cada trigger.

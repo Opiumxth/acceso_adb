@@ -126,14 +126,15 @@ class TestReglasDelPanel(unittest.TestCase):
             "r_accesos_por_resultado", "r_denegados_por_motivo", "r_incidencias_por_gravedad",
             "r_restricciones_duracion", "r_zonas_resumen",
             "r_mapa_semanal_accesos", "r_patrones_sospechosos", "r_zonas_permitidas_ahora",
-            "r_ocupacion_vs_aforo"})
+            "r_ocupacion_vs_aforo", "r_ctl_seguridad", "r_ctl_ocupacion_actual"})
         self.assertEqual(procs["docente"], {"r_asistencia_seccion", "r_asistencia_sesion",
                                             "r_alumnos_en_riesgo", "r_ranking_tardanzas",
                                             "r_sesiones_por_estado",
                                             "r_estudiantes_superan_su_asistencia",
                                             "r_secciones_superan_su_historial", "r_ficha_estudiante",
                                             "r_proyeccion_inhabilitacion", "r_cierre_asistencia_seccion",
-                                            "r_indice_puntualidad", "r_conciliacion_accesos_asistencias"})
+                                            "r_indice_puntualidad", "r_conciliacion_accesos_asistencias",
+                                            "r_ctl_inhabilitaciones", "r_ctl_cambios_asistencia"})
         self.assertEqual(len(procs["admin"]), len(panel.REPORTES))
 
     def test_conversion_de_parametros(self):
@@ -863,6 +864,11 @@ class TestReportes(unittest.TestCase):
             "zonas-permitidas": "?ejecutar=1&codigo=25200001",
             "ocupacion-vs-aforo": "?ejecutar=1",
             "resumen-ejecutivo": "?ejecutar=1",
+            "control-auditoria": "?ejecutar=1",
+            "control-seguridad": "?ejecutar=1",
+            "control-inhabilitaciones": "?ejecutar=1",
+            "control-presencia": "",
+            "control-asistencias": "?ejecutar=1",
         }
         self.assertEqual(set(consultas), set(panel.REPORTES))
         for rol in ROLES:

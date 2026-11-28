@@ -17,12 +17,12 @@ Hay más términos en la sección 6.
 
 | Parte | Estado |
 |---|---|
-| Base de datos: 18 tablas, 57 procedimientos, 6 funciones, 1 paquete, 2 triggers | Existe |
+| Base de datos: 18 tablas del sistema (más 4 de control y 2 temporales), 62 procedimientos, 10 funciones, 2 paquetes, 7 triggers | Existe |
 | 18 reportes y consultas en `sql/04_reportes.sql` | Existen. 10 son los reportes específicos del panel; `r_asistencia_sesion` se abre desde la pantalla de una clase; los otros 7 llenan listas y pantallas |
 | 10 reportes básicos en `sql/07_reportes_basicos.sql` | Existen y están en el panel |
 | 2 reportes específicos nuevos y 10 completos (`sql/08_reportes_completos.sql`) | Existen y están en el panel |
-| 5 reportes de control | **No existen todavía** (`sql/09` no existe) |
-| Reportes en PDF dentro del panel | Existe para los 30 reportes: PDF incrustado, descarga PDF y CSV |
+| 5 reportes de control (`sql/09_control.sql`) | Existen y están en el panel |
+| Reportes en PDF dentro del panel | Existe para los 35 reportes: PDF incrustado, descarga PDF y CSV |
 | Documento de despliegue y guía del tutorial | **No existen todavía** |
 
 ## 1. Vista general
@@ -55,8 +55,9 @@ flowchart LR
         A05["05_triggers<br/>auditoría"]
         A07["07_reportes_basicos<br/>10 reportes"]
         A08["08_reportes_completos<br/>paquete y 10 reportes"]
+        A09["09_control<br/>triggers y 5 reportes"]
         A10["10_permisos<br/>quién ejecuta qué (al final)"]
-        A00 --> A01 --> A02 --> A03 --> A04 --> A05 --> A07 --> A08 --> A10
+        A00 --> A01 --> A02 --> A03 --> A04 --> A05 --> A07 --> A08 --> A09 --> A10
     end
 
     T --> APP
@@ -132,7 +133,8 @@ flowchart LR
 | 6 | `sql/05_triggers.sql` | Auditoría automática de personas y restricciones |
 | 7 | `sql/07_reportes_basicos.sql` | 10 reportes de una sola tabla |
 | 8 | `sql/08_reportes_completos.sql` | 10 reportes con programas PL/SQL |
-| 9 | `sql/10_permisos.sql` | Da a cada rol permiso de ejecución. **Va al final** |
+| 9 | `sql/09_control.sql` | Triggers, tablas de control, vistas y 5 reportes |
+| 10 | `sql/10_permisos.sql` | Da a cada rol permiso de ejecución. **Va al final** |
 | aparte | `sql/99_reset.sql` | Borra todas las tablas para empezar de nuevo |
 
 Los scripts se ejecutan en orden numérico. El 10 va al final porque otorga permisos sobre todos los procedimientos, incluidos los de los reportes.
@@ -152,10 +154,13 @@ Qué significa la columna "Lectura": **entero** (léelo completo), **hojear** (m
 | `sql/04_reportes.sql` | Reportes `r_*` | 925 | hojear (partes citadas) |
 | `sql/05_triggers.sql` | Auditoría | 144 | entero |
 | `sql/08_reportes_completos.sql` | 10 reportes completos | 1376 | hojear (Etapa 11) |
-| `sql/10_permisos.sql` | Permisos por rol | 189 | entero |
+| `sql/09_control.sql` | 5 reportes de control | 724 | hojear (Etapa 12) |
+| `sql/demo_control.sql` | Datos para demostrar los controles (opcional) | 73 | hojear |
+| `sql/10_permisos.sql` | Permisos por rol | 194 | entero |
 | `sql/07_reportes_basicos.sql` | 10 reportes básicos | 448 | hojear (lee 3 o 4) |
 | `sql/test_08.sql` | Prueba de específicos nuevos y completos | 307 | hojear |
-| `sql/99_reset.sql` | Borrar tablas | 30 | entero |
+| `sql/test_09.sql` | Prueba de los reportes de control | 305 | hojear |
+| `sql/99_reset.sql` | Borrar tablas | 38 | entero |
 | `sql/test_03.sql` | Prueba de procedimientos | 439 | hojear |
 | `sql/test_04.sql` | Prueba de reportes | 261 | hojear |
 | `sql/test_05_06.sql` | Prueba de permisos y auditoría | 235 | hojear |
@@ -168,7 +173,7 @@ Qué significa la columna "Lectura": **entero** (léelo completo), **hojear** (m
 | `src/config.py` | Ajustes y claves desde `.env` | 90 | entero |
 | `src/db.py` | Conexión y errores | 67 | entero |
 | `src/repositorio.py` | Llamadas a procedimientos | 270 | entero |
-| `src/panel.py` | Reglas del panel y catálogo | 608 | entero |
+| `src/panel.py` | Reglas del panel y catálogo | 666 | entero |
 | `src/reporte_pdf.py` | PDF de un reporte | 124 | entero |
 | `src/app.py` | Rutas web | 755 | hojear (partes citadas) |
 | `src/admin.py` | Administración por consola | 53 | hojear |
@@ -213,15 +218,16 @@ Qué significa la columna "Lectura": **entero** (léelo completo), **hojear** (m
 | Archivo o carpeta | Para qué sirve | Líneas | Lectura |
 |---|---|---|---|
 | `tests/test_etapa6.py` | Pruebas del punto de acceso y datos | 581 | hojear |
-| `tests/test_panel.py` | Pruebas del panel web | 918 | hojear |
+| `tests/test_panel.py` | Pruebas del panel web | 924 | hojear |
 | `tests/test_reportes_basicos.py` | Pruebas de los 10 básicos | 196 | hojear |
-| `tests/test_reportes_pdf.py` | Pruebas del PDF y del catálogo | 261 | hojear |
+| `tests/test_reportes_pdf.py` | Pruebas del PDF y del catálogo | 264 | hojear |
 | `tests/test_reportes_completos.py` | Pruebas de los 12 reportes nuevos | 307 | hojear |
+| `tests/test_reportes_control.py` | Pruebas de los reportes de control | 241 | hojear |
 | `tests/utiles.py` | Ayudas de las pruebas | 34 | saltar |
-| `README.md` | Instalación y evaluación | 95 | entero |
-| `docs/RESUMEN.md` | Resumen con diagrama de tablas | 280 | entero |
-| `docs/REPORTES.md` | Catálogo de básicos con "cómo explicarlo" | 99 | entero |
-| `docs/AVANCE.md` | Decisiones por etapa | 431 | hojear |
+| `README.md` | Instalación y evaluación | 100 | entero |
+| `docs/RESUMEN.md` | Resumen con diagrama de tablas | 284 | entero |
+| `docs/REPORTES.md` | Catálogo de básicos con "cómo explicarlo" | 125 | entero |
+| `docs/AVANCE.md` | Decisiones por etapa | 450 | hojear |
 | `requirements.txt` | Librerías de Python | 8 | hojear |
 | `.env.example` | Modelo del archivo `.env` | 40 | hojear |
 | `.gitignore` | Qué no se sube a Git | 14 | hojear |
@@ -233,7 +239,7 @@ Qué significa la columna "Lectura": **entero** (léelo completo), **hojear** (m
 
 ## 3. Orden de lectura
 
-Son 11 etapas. Ninguna pasa de 40 minutos. En total son unas 6 horas y 20 minutos. Anota tus respuestas antes de seguir.
+Son 12 etapas. Ninguna pasa de 40 minutos. En total son unas 7 horas. Anota tus respuestas antes de seguir.
 
 ### Etapa 1. Las tablas (40 min)
 
@@ -320,7 +326,7 @@ Abrir:
 - `sql/05_triggers.sql:25-73`: trigger de personas.
 - `sql/10_permisos.sql:15-40`: principio de permisos.
 - `sql/10_permisos.sql:45-98`: revocar y otorgar.
-- `sql/10_permisos.sql:102-150`: reportes nuevos y administrador.
+- `sql/10_permisos.sql:102-155`: reportes nuevos y administrador.
 - `sql/test_05_06.sql:70-101`: pruebas del usuario del punto de acceso.
 
 Qué buscar: `:old` y `:new` (valor antes y después), `SESSION_USER` (quién inició sesión), `grant execute` (permiso para ejecutar).
@@ -365,7 +371,7 @@ Abrir:
 - `src/app.py:193-258`: acciones de formulario, ingreso y salida.
 - `src/app.py:600-704`: reportes.
 - `src/panel.py:23-35` y `src/panel.py:60-89`: permisos y claves del panel.
-- `src/panel.py:122-500`: catálogo de reportes y conversión de parámetros.
+- `src/panel.py:122-555`: catálogo de reportes y conversión de parámetros.
 - `src/reporte_pdf.py:63-124`: cómo se arma el PDF.
 
 Qué buscar: `@app.route` (une una dirección con una función), `@requiere` (exige sesión y permiso).
@@ -401,6 +407,23 @@ Abrir:
 Qué buscar: `cursor`, `for ... loop`, `while`, `v_filas.extend` (agrega un lugar a la lista) y `table(v_filas)` (usa la lista como tabla).
 
 Pregunta: en la proyección, ¿cuándo se detiene el `while` y por qué la regla debe ser igual a la de `p_cerrar_sesion`?
+
+### Etapa 12. Los reportes de control (40 min)
+
+Una **vista** es una consulta guardada que se usa como tabla. Una **tabla temporal global** guarda filas solo hasta el `commit`.
+
+Abrir:
+
+- `sql/09_control.sql:8-33`: la idea general.
+- `sql/09_control.sql:373-380`: el trigger más corto, el de presencia.
+- `sql/09_control.sql:188-240`: las reglas de presencia.
+- `sql/09_control.sql:287-348`: el trigger compuesto de pases.
+- `sql/09_control.sql:460-520`: un reporte que usa la tabla temporal.
+- `docs/REPORTES.md`: la sección "De control", con el límite de la presencia estimada.
+
+Qué buscar: `after insert ... for each row` (se ejecuta por cada fila), `compound trigger` (espera al final de la sentencia para poder consultar la misma tabla) y por qué `r_ctl_auditoria` no hace `commit`.
+
+Pregunta: ¿qué pasa con la cuenta de presencia si alguien sale sin leer su QR?
 
 ## 4. Recorridos de punta a punta
 
@@ -449,6 +472,8 @@ Si algo falla: Oracle lanza un error propio (`sql/03_procedimientos.sql:428-437`
 
 En el punto 1 no hay asistencia porque la zona es una puerta (línea 333 del procedimiento).
 
+Al insertar la fila en `accesos` (paso 23) se dispara además `trg_ctl_presencia` (`sql/09_control.sql:373-380`), que actualiza la presencia estimada dentro de la misma transacción.
+
 ### 4b. Un reporte en el panel: asistencia por sección
 
 | Paso | Archivo y líneas | Qué ocurre |
@@ -456,18 +481,18 @@ En el punto 1 no hay asistencia porque la zona es una puerta (línea 333 del pro
 | 1 | `src/panel.py:55` y `src/templates/base.html:29-38` | El menú muestra "Reportes" |
 | 2 | `src/app.py:603-606` | La dirección `/reportes` responde |
 | 3 | `src/app.py:87-98` y `src/panel.py:60-61` | Exige sesión y permiso |
-| 4 | `src/panel.py:454-463` | Filtra los reportes del rol y los agrupa en 4 categorías |
+| 4 | `src/panel.py:509-518` | Filtra los reportes del rol y los agrupa en 4 categorías |
 | 5 | `src/templates/reportes.html:6-27` | Dibuja una tarjeta por reporte. El enlace está en la línea 19 |
 | 6 | `src/app.py:652-655` y `src/app.py:620-627` | `/reportes/asistencia-seccion`: la clave debe estar en el catálogo (404) y el rol permitido (403) |
 | 7 | `src/panel.py:226-235` | La entrada del catálogo: categoría, procedimiento, roles y parámetro `id_seccion` |
 | 8 | `src/app.py:656-659` | La primera vez no ejecuta. Solo muestra el formulario |
 | 9 | `src/app.py:674-678` y `src/templates/reporte.html:13-49` | Pide la lista de secciones y dibuja el formulario |
 | 10 | `src/templates/reporte.html:15` | Al pulsar Ejecutar se envía `ejecutar=1`. Es un envío GET (los datos van en la dirección), por eso no usa token CSRF (`src/app.py:68`) |
-| 11 | `src/app.py:660-661` y `src/app.py:630-637` | Convierte cada texto en el tipo correcto y lo valida (`src/panel.py:476-486`) |
+| 11 | `src/app.py:660-661` y `src/app.py:630-637` | Convierte cada texto en el tipo correcto y lo valida (`src/panel.py:531-541`) |
 | 12 | `src/app.py:638` y `src/app.py:120-121` | Llama a `consultar` con el nombre que sale del catálogo |
 | 13 | `src/app.py:104-107` y `src/db.py:47-67` | Conecta con el usuario Oracle del rol |
 | 14 | `src/repositorio.py:104-109` | Revisa el nombre y llama al procedimiento con un cursor vacío |
-| 15 | `sql/10_permisos.sql:89` | El docente tiene permiso (el administrador lo recibe en las líneas 140-150) |
+| 15 | `sql/10_permisos.sql:89` | El docente tiene permiso (el administrador lo recibe en las líneas 145-155) |
 | 16 | `sql/04_reportes.sql:37-43` | Oracle valida la sección |
 | 17 | `sql/04_reportes.sql:45-69` | Abre el cursor con la consulta |
 | 18 | `src/repositorio.py:95-97` y `src/repositorio.py:110-112` | Convierte las filas en diccionarios y cierra el cursor |
@@ -710,7 +735,7 @@ SQL
 **Borra todos los datos de las tablas del proyecto**, incluidos los que hayas creado. No borra el contenedor ni la carpeta `datos/`.
 
 ```
-for n in 99_reset 01_esquema 02_datos 03_procedimientos 04_reportes 05_triggers 07_reportes_basicos 08_reportes_completos 10_permisos; do
+for n in 99_reset 01_esquema 02_datos 03_procedimientos 04_reportes 05_triggers 07_reportes_basicos 08_reportes_completos 09_control 10_permisos; do
   docker cp sql/$n.sql oracle-xe:/tmp/$n.sql
   docker exec -i oracle-xe sqlplus -s 'acceso_owner/"Owner#2026"@XEPDB1' @/tmp/$n.sql < /dev/null
 done
@@ -725,12 +750,10 @@ Hazlo también el día de la presentación: los datos de prueba son relativos a 
 1. El sistema controla ingresos con QR y rostro, registra asistencia y genera incidencias de seguridad.
 2. La lógica está en Oracle: Python pide y muestra, y `p_registrar_acceso` decide en una sola transacción.
 3. Las reglas de acceso se aplican en orden (código, estado, rostro, restricción, pase o permiso y horario), y la primera que falla da el motivo.
-4. Hay 18 tablas relacionadas con claves foráneas y protegidas con restricciones `check` y `unique`.
+4. Hay 18 tablas del sistema relacionadas con claves foráneas y protegidas con `check` y `unique`; los reportes de control agregan tablas propias sin claves foráneas.
 5. Uso tres tablespaces para separar datos maestros, tablas que crecen mucho e índices.
 6. Los roles solo ejecutan procedimientos; no leen tablas, y funciona porque el procedimiento corre con los permisos de su dueño.
 7. Los reportes son procedimientos que devuelven un REF CURSOR, y Python convierte sus filas en una tabla.
 8. Los triggers de auditoría registran quién cambió personas y restricciones, dentro de la misma transacción.
 9. Los errores propios usan códigos de -20001 a -20099, hacen `rollback` donde se modifican datos y llegan a la pantalla como mensajes.
-10. Cada reporte se muestra como PDF generado en memoria, incrustado en el panel y con botón de descarga; los completos usan un paquete con cursores, bucles y colecciones, y los de control todavía no están hechos.
-
-Actualiza la frase 10 cuando se construyan esas etapas.
+10. Cada reporte se muestra como PDF generado en memoria, incrustado en el panel y con botón de descarga; los completos usan un paquete con cursores, bucles y colecciones, y los de control nacen de triggers que anotan los cambios.

@@ -1,0 +1,211 @@
+=====================================================================
+1. K02: u_vigilante emite pases (el segundo se solapa con el primero y
+el tercero no), revoca uno y gestiona una incidencia
+=====================================================================
+
+FECHA_HORA	    ORIGEN	ID_REGISTRO EVENTO		     NIVEL	     PERSONA		  ZONA			     DETALLE							    USUARIO
+------------------- ----------- ----------- ------------------------ --------------- -------------------- -------------------------- -------------------------------------------------------------- ------------
+2026-11-27 21:07:41 incidencias        1010 incidencia resuelta      media				  Biblioteca Central	     prueba_control: en_revision -> resuelta			    U_VIGILANTE
+2026-11-27 21:07:41 incidencias        1010 incidencia en_revision   media				  Biblioteca Central	     prueba_control: abierta -> en_revision			    U_VIGILANTE
+2026-11-27 21:07:41 incidencias        1010 incidencia nueva	     media				  Biblioteca Central	     prueba_control (origen vigilante)				    U_VIGILANTE
+2026-11-27 21:07:41 pases	       1004 pase revocado	     media	     Hugo Villanueva Rey  Biblioteca Central	     Estado: activo -> revocado 				    U_VIGILANTE
+2026-11-27 21:07:41 pases	       1006 pase emitido	     baja	     Hugo Villanueva Rey  Biblioteca Central	     Visitante 31, zona 2					    U_VIGILANTE
+2026-11-27 21:07:41 pases	       1005 pases solapados	     alta	     Hugo Villanueva Rey  Biblioteca Central	     El visitante tiene 1 pase(s) activo(s) mas en el mismo horario U_VIGILANTE
+2026-11-27 21:07:41 pases	       1005 pase emitido	     baja	     Hugo Villanueva Rey  Biblioteca Central	     Visitante 31, zona 2					    U_VIGILANTE
+2026-11-27 21:07:41 pases	       1004 pase emitido	     baja	     Hugo Villanueva Rey  Biblioteca Central	     Visitante 31, zona 2					    U_VIGILANTE
+2026-11-27 21:07:37 incidencias        1009 incidencia resuelta      baja				  Puerta Principal	     prueba_permisos: abierta -> resuelta			    U_VIGILANTE
+2026-11-27 21:07:37 incidencias        1009 incidencia nueva	     baja				  Puerta Principal	     prueba_permisos (origen vigilante) 			    U_VIGILANTE
+2026-11-27 21:07:37 pases	       1003 pase revocado	     media	     Hugo Villanueva Rey  Biblioteca Central	     Estado: activo -> revocado 				    U_VIGILANTE
+2026-11-27 21:07:37 pases	       1003 pase emitido	     baja	     Hugo Villanueva Rey  Biblioteca Central	     Visitante 31, zona 2					    U_VIGILANTE
+2026-11-27 21:07:35 incidencias        1008 incidencia resuelta      media				  Laboratorio de Computo 1   puerta_laboratorio_abierta: en_revision -> resuelta	    ACCESO_OWNER
+2026-11-27 21:07:35 incidencias        1008 incidencia en_revision   media				  Laboratorio de Computo 1   puerta_laboratorio_abierta: abierta -> en_revision 	    ACCESO_OWNER
+2026-11-27 21:07:35 incidencias        1008 incidencia nueva	     media				  Laboratorio de Computo 1   puerta_laboratorio_abierta (origen vigilante)		    ACCESO_OWNER
+2026-11-27 21:07:35 pases	       1002 pase revocado	     media	     Hugo Villanueva Rey  Aula A-101		     Estado: activo -> revocado 				    ACCESO_OWNER
+2026-11-27 21:07:35 pases	       1002 pase emitido	     baja	     Hugo Villanueva Rey  Aula A-101		     Visitante 31, zona 3					    ACCESO_OWNER
+2026-11-27 21:07:35 incidencias        1007 incidencia nueva	     alta	     Persona Modificada   Puerta Principal	     persona_restringida (origen sistema)			    ACCESO_OWNER
+2026-11-27 21:07:35 incidencias        1006 incidencia nueva	     media				  Puerta Principal	     intentos_reiterados (origen sistema)			    ACCESO_OWNER
+2026-11-27 21:07:35 incidencias        1005 incidencia nueva	     alta	     Miguel Navarro Pinto Puerta Principal	     persona_restringida (origen sistema)			    ACCESO_OWNER
+2026-11-27 21:07:35 pases	       1000 pase modificado	     media	     Elena Paz Cardenas   Biblioteca Central	     Cambio de datos o vigencia 				    ACCESO_OWNER
+RESULTADO K02: OK
+-- 1.1 un UPDATE de varias filas no produce el error de tabla mutante
+
+EVENTOS_DE_MODIFICACION
+-----------------------
+		      7
+=====================================================================
+2. K01: u_admin crea, modifica y elimina una persona
+=====================================================================
+
+BLOQUE	 FECHA_HORA	     USUARIO	  TABLA 	OPERACION IMPORTANCIA DETALLE
+-------- ------------------- ------------ ------------- --------- ----------- --------------------------------------------------------------
+Resumen 		     ACCESO_OWNER PERSONAS			      8 cambio(s), de importancia alta: 2
+Resumen 		     U_ADMIN	  PERSONAS			      8 cambio(s), de importancia alta: 2
+Detalle  2026-11-27 21:07    U_ADMIN	  PERSONAS	DELETE	  alta	      id=1005 codigo=85000002 tipo=visitante estado=suspendido
+									      nombre=Control Prueba SQL
+
+Detalle  2026-11-27 21:07    U_ADMIN	  PERSONAS	UPDATE	  media       id=1005 codigo=85000002 | estado: [activo] -> [suspendido]
+Detalle  2026-11-27 21:07    U_ADMIN	  PERSONAS	INSERT	  baja	      id=1005 codigo=85000002 tipo=visitante estado=activo
+									      nombre=Control Prueba SQL
+
+Detalle  2026-11-27 21:07    ACCESO_OWNER PERSONAS	DELETE	  alta	      id=1004 codigo=86000001 tipo=visitante estado=activo
+									      nombre=Prueba Reportes Modificada
+
+Detalle  2026-11-27 21:07    ACCESO_OWNER PERSONAS	UPDATE	  baja	      id=1004 codigo=86000001 | nombre: [Prueba Reportes Basicos]
+									      -> [Prueba Reportes Modificada]
+
+Detalle  2026-11-27 21:07    ACCESO_OWNER PERSONAS	INSERT	  baja	      id=1004 codigo=86000001 tipo=visitante estado=activo
+									      nombre=Prueba Reportes Basicos
+
+Detalle  2026-11-27 21:07    U_ADMIN	  PERSONAS	DELETE	  alta	      id=1003 codigo=88000002 tipo=visitante estado=activo
+									      nombre=Auditoria Prueba Dos
+
+Detalle  2026-11-27 21:07    U_ADMIN	  PERSONAS	INSERT	  baja	      id=1003 codigo=88000002 tipo=visitante estado=activo
+									      nombre=Auditoria Prueba Dos
+
+Detalle  2026-11-27 21:07    U_ADMIN	  PERSONAS	UPDATE	  media       id=1002 codigo=88000001 | estado: [activo] -> [inactivo]
+Detalle  2026-11-27 21:07    U_ADMIN	  PERSONAS	UPDATE	  baja	      id=1002 codigo=88000001 | nombre: [Auditoria Prueba Uno] ->
+									      [Auditoria Prueba Uno Modificada] correo: [aud1@campus.test]
+									      -> [aud1.nuevo@campus.test]
+
+Detalle  2026-11-27 21:07    U_ADMIN	  PERSONAS	INSERT	  baja	      id=1002 codigo=88000001 tipo=visitante estado=activo
+									      nombre=Auditoria Prueba Uno
+
+Detalle  2026-11-27 21:07    ACCESO_OWNER PERSONAS	DELETE	  alta	      id=1001 codigo=25200013 tipo=administrativo estado=activo
+									      nombre=Persona Sin Historial
+
+Detalle  2026-11-27 21:07    ACCESO_OWNER PERSONAS	INSERT	  baja	      id=1001 codigo=25200013 tipo=administrativo estado=activo
+									      nombre=Persona Sin Historial
+
+Detalle  2026-11-27 21:07    ACCESO_OWNER PERSONAS	UPDATE	  media       id=1000 codigo=25200012 | estado: [activo] -> [inactivo]
+Detalle  2026-11-27 21:07    ACCESO_OWNER PERSONAS	UPDATE	  baja	      id=1000 codigo=25200012 | nombre: [Persona de Prueba] ->
+									      [Persona Modificada] correo: [prueba@campus.test] ->
+									      [modificada@campus.test]
+
+Detalle  2026-11-27 21:07    ACCESO_OWNER PERSONAS	INSERT	  baja	      id=1000 codigo=25200012 tipo=estudiante estado=activo
+									      nombre=Persona de Prueba
+
+RESULTADO K01: OK (importancias baja, media y alta)
+-- 2.1 la tabla temporal tiene filas antes del commit y queda vacia despues
+
+FILAS_ANTES_DEL_COMMIT
+----------------------
+		    27
+
+FILAS_DESPUES_DEL_COMMIT
+------------------------
+		       0
+=====================================================================
+3. K03 y K05: seccion temporal 991; u_admin cierra una sesion
+=====================================================================
+
+FALTAS_REGISTRADAS INHABILITADOS
+------------------ -------------
+		 2	       1
+-- 3.1 una correccion y un borrado
+
+FECHA_HORA	    CURSO   GRUPO CODIGO    NOMBRE		   ESTADO_ANTERIOR ESTADO_NUEVO     FALTAS SESIONES_CERRADAS PCT_FALTAS USUARIO
+------------------- ------- ----- --------- ---------------------- --------------- ------------ ---------- ----------------- ---------- ------------
+2026-11-27 21:07:42 SIS301  U	  25200002  Luis Ramirez Huaman    activa	   inhabilitado 	 3		   9	   33.3 U_ADMIN
+
+BLOQUE	 FECHA_HORA	     SECCION	 ID_SESION CODIGO    NOMBRE		    CAMBIO		 ESTADO_ANTERIOR ESTADO_NUEVO USUARIO
+-------- ------------------- ---------- ---------- --------- ---------------------- -------------------- --------------- ------------ ------------
+Resumen 						     1 registro(s)	    asistencia eliminada			      ACCESO_OWNER
+Resumen 						     1 registro(s)	    correccion					      ACCESO_OWNER
+Resumen 						     2 registro(s)	    falta registrada				      U_ADMIN
+Resumen 						     1 registro(s)	    ingreso registrado				      ACCESO_OWNER
+Detalle  2026-11-27 21:07    SIS301-U	     99109 25200003  Maria Gomez Flores     asistencia eliminada presente		      ACCESO_OWNER
+Detalle  2026-11-27 21:07    SIS301-U	     99109 25200001  Ana Torres Quispe	    correccion		 falta		 tardanza     ACCESO_OWNER
+Detalle  2026-11-27 21:07    SIS301-U	     99109 25200002  Luis Ramirez Huaman    falta registrada			 falta	      U_ADMIN
+Detalle  2026-11-27 21:07    SIS301-U	     99109 25200001  Ana Torres Quispe	    falta registrada			 falta	      U_ADMIN
+Detalle  2026-11-27 21:07    SIS301-U	     99109 25200003  Maria Gomez Flores     ingreso registrado			 presente     ACCESO_OWNER
+RESULTADO K03: OK
+RESULTADO K05: OK
+-- 3.2 limpieza de la seccion temporal y de su historia de control
+
+RESTOS_SECCION_991
+------------------
+		 0
+=====================================================================
+4. K04: presencia estimada. El vigilante (persona 4) pasa por varios
+puntos con p_registrar_acceso
+=====================================================================
+punto 2 (permitido) -> zonas: -
+punto 1 (permitido) -> zonas: 1
+punto 3 (permitido) -> zonas: 1,2
+punto 3 (permitido) -> zonas: 1
+punto 3 (permitido) -> zonas: 1,2
+punto 4 (permitido) -> zonas: 1,3
+punto 2 (permitido) -> zonas: -
+punto 1 (permitido) -> zonas: 1
+RESULTADO K04: OK
+
+ZONA			   TIPO_ZONA	       AFORO PRESENCIA_ESTIMADA OCUPACION_PCT NIVEL	      PRIMER_INGRESO
+-------------------------- -------------- ---------- ------------------ ------------- --------------- --------------
+Puerta Principal	   puerta				      3 	      sin aforo       21:07
+Biblioteca Central	   biblioteca		 120		      1 	   .8 normal	      21:07
+Aula A-101		   aula 		  40		      5 	 12.5 normal	      21:07
+Aula A-102		   aula 		  40		      0 	    0 libre
+Laboratorio de Computo 1   laboratorio		  30		      0 	    0 libre
+Oficina de Administracion  administrativa	  15		      0 	    0 libre
+=====================================================================
+5. Errores controlados
+=====================================================================
+5.1 K01 fechas al reves 	     -> ORA-20001: La fecha desde no puede ser posterior a la fecha hasta
+5.2 K01 tabla no valida 	     -> ORA-20001: Tabla no valida: PASES
+5.3 K02 dias 0			     -> ORA-20001: Los dias deben ser un entero entre 1 y 365
+5.4 K02 nivel no valido 	     -> ORA-20001: Nivel no valido: critico
+5.5 K03 seccion inexistente	     -> ORA-20002: La seccion 999 no existe
+5.6 K05 seccion inexistente	     -> ORA-20002: La seccion 999 no existe
+5.7 K05 dias 366		     -> ORA-20001: Los dias deben ser un entero entre 1 y 365
+=====================================================================
+6. Permisos por rol (PLS-00201 = el rol no tiene EXECUTE)
+=====================================================================
+-- 6.1 u_docente: asistencias OK; seguridad y auditoria: PLS-00201
+BEGIN r_ctl_seguridad(null, null, :c); END;
+
+      *
+ERROR at line 1:
+ORA-06550: line 1, column 7:
+PLS-00201: identifier 'R_CTL_SEGURIDAD' must be declared
+ORA-06550: line 1, column 7:
+PL/SQL: Statement ignored
+
+
+BEGIN r_ctl_auditoria(null, null, null, :c); END;
+
+      *
+ERROR at line 1:
+ORA-06550: line 1, column 7:
+PLS-00201: identifier 'R_CTL_AUDITORIA' must be declared
+ORA-06550: line 1, column 7:
+PL/SQL: Statement ignored
+
+
+-- 6.2 u_vigilante: presencia OK; inhabilitaciones y auditoria: PLS-00201
+BEGIN r_ctl_inhabilitaciones(null, :c); END;
+
+      *
+ERROR at line 1:
+ORA-06550: line 1, column 7:
+PLS-00201: identifier 'R_CTL_INHABILITACIONES' must be declared
+ORA-06550: line 1, column 7:
+PL/SQL: Statement ignored
+
+
+BEGIN r_ctl_auditoria(null, null, null, :c); END;
+
+      *
+ERROR at line 1:
+ORA-06550: line 1, column 7:
+PLS-00201: identifier 'R_CTL_AUDITORIA' must be declared
+ORA-06550: line 1, column 7:
+PL/SQL: Statement ignored
+
+
+-- 6.3 ningun rol toca las tablas de control (ORA-00942)
+select count(*) from ctl_presencia
+                     *
+ERROR at line 1:
+ORA-00942: table or view does not exist
+
+

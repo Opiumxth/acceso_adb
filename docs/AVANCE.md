@@ -429,3 +429,22 @@ Entrar con el rol y la clave `PANEL_PASSWORD_<ROL>` de `.env` (`.env.example` ex
 
 - Suite completa: 163 pruebas de Python y 5 scripts SQL (`docs/evidencia/tanda2.txt`).
 
+---
+
+## Modulo de reportes - de control (completado)
+
+### Qué se hizo
+
+- `sql/09_control.sql` (nuevo): 4 tablas `ctl_*`, 2 temporales globales, 5 triggers (uno compuesto), 5 vistas, 4 funciones, `pkg_control` y 5 procedimientos `r_ctl_*`.
+- `sql/99_reset.sql` borra también las vistas. `sql/10_permisos.sql` otorga los 5 nuevos. Catálogo del panel: 35 reportes.
+- `sql/demo_control.sql` (opcional): genera filas para la demostración.
+
+### Comprobación de que los triggers no cambian el comportamiento
+
+- La salida de `test_03` y `test_05_06` con y sin `09` es idéntica salvo fechas y horas: 0 líneas distintas.
+- Las 113 pruebas originales (`test_etapa6` y `test_panel`) pasan. Con los archivos originales sin modificar pasan 109; las 4 restantes esperan el catálogo antiguo de 9 reportes.
+
+### Pruebas
+
+- Suite completa: 172 pruebas de Python y 6 scripts SQL (`docs/evidencia/tanda3.txt`).
+

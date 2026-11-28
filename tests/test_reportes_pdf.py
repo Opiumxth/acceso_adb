@@ -114,11 +114,14 @@ class TestCatalogo(unittest.TestCase):
                     if p["tipo"] == "opcion":
                         self.assertTrue(p["opciones"])
 
-    def test_diez_reportes_por_categoria_terminada(self):
+    def test_los_35_reportes_en_sus_categorias(self):
         por_categoria = {cat: len(lista) for cat, _, _, lista in panel.reportes_por_categoria("admin")}
         self.assertEqual(por_categoria["basicos"], 10)
         self.assertEqual(por_categoria["especificos"], 10)
         self.assertEqual(por_categoria["completos"], 10)
+        self.assertEqual(por_categoria["control"], 5)
+        procedimientos = [r["procedimiento"] for r in panel.REPORTES.values() if r["categoria"]]
+        self.assertEqual(len(set(procedimientos)), 35)
 
     def test_tipos_numero_y_codigo(self):
         numero = {"nombre": "n", "etiqueta": "Meses", "tipo": "numero"}

@@ -1,0 +1,19 @@
+# Servicio systemd del panel. Copiar a /etc/systemd/system/ ajustando el
+# usuario y la ruta si no son "ubuntu" y /home/ubuntu/acceso_adb.
+# El panel lee las variables del archivo .env de la raiz del repositorio.
+[Unit]
+Description=Panel de Control de Acceso Universitario
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/acceso_adb
+ExecStart=/home/ubuntu/acceso_adb/venv/bin/gunicorn --chdir src --bind 127.0.0.1:8000 --workers 2 app:app
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

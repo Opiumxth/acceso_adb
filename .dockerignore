@@ -1,0 +1,7 @@
+# La imagen del panel solo necesita src/ y deploy/requirements-servidor.txt
+**
+!src
+!src/**
+!deploy/requirements-servidor.txt
+**/__pycache__
+**/*.pyc

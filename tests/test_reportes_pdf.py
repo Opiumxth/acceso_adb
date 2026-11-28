@@ -115,13 +115,12 @@ class TestCatalogo(unittest.TestCase):
                         self.assertTrue(p["opciones"])
 
     def test_los_35_reportes_en_sus_categorias(self):
+        # los minimos que pide el curso: 10 + 10 + 10 + 5 (se pueden agregar mas)
         por_categoria = {cat: len(lista) for cat, _, _, lista in panel.reportes_por_categoria("admin")}
-        self.assertEqual(por_categoria["basicos"], 10)
-        self.assertEqual(por_categoria["especificos"], 10)
-        self.assertEqual(por_categoria["completos"], 10)
-        self.assertEqual(por_categoria["control"], 5)
+        for categoria, minimo in (("basicos", 10), ("especificos", 10), ("completos", 10), ("control", 5)):
+            self.assertGreaterEqual(por_categoria[categoria], minimo, categoria)
         procedimientos = [r["procedimiento"] for r in panel.REPORTES.values() if r["categoria"]]
-        self.assertEqual(len(set(procedimientos)), 35)
+        self.assertEqual(len(set(procedimientos)), len(procedimientos), "procedimiento repetido")
 
     def test_tipos_numero_y_codigo(self):
         numero = {"nombre": "n", "etiqueta": "Meses", "tipo": "numero"}

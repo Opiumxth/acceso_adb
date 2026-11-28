@@ -10,15 +10,18 @@ whenever sqlerror continue
 -- Deja filas en los reportes de control para la demostracion, haciendo
 -- operaciones reales del sistema con los usuarios de la aplicacion.
 --
--- MODIFICA DATOS: emite pases, registra una incidencia y una persona, y
--- programa y cierra 2 sesiones de la seccion 3 (dos estudiantes quedan
--- inhabilitados). Ejecutar DESPUES de las pruebas, justo antes de presentar,
--- sobre datos recien cargados:
+-- MODIFICA DATOS: registra dos personas de demostracion (85000098 y 85000099),
+-- emite pases, registra una incidencia y programa y cierra 2 sesiones de la
+-- seccion 3 (dos estudiantes quedan inhabilitados). No ejecutar antes de las
+-- pruebas. Lo normal:
+--   deploy/cargar_base.sh --reiniciar --demo
+-- A mano, sobre datos recien cargados y con las claves de demostracion:
 --   docker cp sql/demo_control.sql oracle-xe:/tmp/demo_control.sql
 --   docker exec -i oracle-xe sqlplus -s 'acceso_owner/"Owner#2026"@XEPDB1' @/tmp/demo_control.sql
--- Para volver atras: 99_reset.sql y recargar 01 a 10.
+-- Para volver a datos limpios: deploy/cargar_base.sh --reiniciar
 -- =====================================================================
 
+variable iv number
 variable p1 number
 variable p2 number
 variable ii number
@@ -33,11 +36,16 @@ variable m  varchar2(40)
 variable id number
 variable acc varchar2(20)
 
+prompt -- administrador: un visitante propio de la demostracion (no altera a los de prueba)
+connect u_admin/"Admin#2026"@XEPDB1
+alter session set current_schema = ACCESO_OWNER;
+exec p_registrar_persona('85000098', 'Visitante De Demostracion', '85000098', null, 'visitante', null, null, null, :iv)
+
 prompt -- vigilante: dos pases solapados, una incidencia en revision
 connect u_vigilante/"Vigil#2026"@XEPDB1
 alter session set current_schema = ACCESO_OWNER;
-exec p_emitir_pase(31, 5, 2, systimestamp, systimestamp + interval '5' day, 'Visita a la biblioteca', :p1)
-exec p_emitir_pase(31, 1, 2, systimestamp, systimestamp + interval '3' day, 'Asesoria con el docente', :p2)
+exec p_emitir_pase(:iv, 5, 2, systimestamp, systimestamp + interval '5' day, 'Visita a la biblioteca', :p1)
+exec p_emitir_pase(:iv, 1, 2, systimestamp, systimestamp + interval '3' day, 'Asesoria con el docente', :p2)
 exec p_revocar_pase(:p1)
 exec p_registrar_incidencia(5, null, null, 'equipo_sin_apagar', 'media', 'Equipos encendidos fuera de clase', :ii)
 exec p_resolver_incidencia(:ii, 'en_revision', 'Se aviso al encargado')
@@ -45,7 +53,7 @@ exec p_resolver_incidencia(:ii, 'en_revision', 'Se aviso al encargado')
 prompt -- administrador: cambios auditados y cierre de 2 sesiones de la seccion 3
 connect u_admin/"Admin#2026"@XEPDB1
 alter session set current_schema = ACCESO_OWNER;
-exec p_registrar_persona('85000099', 'Visitante De Demostracion', '85000099', null, 'visitante', null, null, null, :ip)
+exec p_registrar_persona('85000099', 'Persona Auditada De Demostracion', '85000099', null, 'visitante', null, null, null, :ip)
 exec p_registrar_restriccion(:ip, 'Restriccion de demostracion', null, :ir)
 exec p_levantar_restriccion(:ir)
 exec p_eliminar_persona('85000099', :acc)

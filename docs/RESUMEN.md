@@ -241,6 +241,7 @@ Salida real de cada ejecución en `docs/evidencia/` (detalle por etapa en `docs/
 | `tanda0.txt`, `tanda1.txt` | Reconstrucción desde cero y suite completa tras renombrar el script de permisos y tras agregar los PDF |
 | `tanda2.txt` | Suite completa con los 2 específicos nuevos y los 10 completos |
 | `tanda3.txt`, `test_09.txt` | Suite completa con los 5 reportes de control y comparación con y sin los triggers nuevos |
+| `tanda4.txt` | Carga con `deploy/cargar_base.sh`, comandos del README, gunicorn en modo producción y suite completa |
 | `panel/5_*.png`, `panel/6_*.png` | Índice de reportes por categorías y un PDF incrustado, capturados en Firefox |
 | `panel/*.png` | Capturas del panel: dashboard, bitácora, asistencia y pases |
 
@@ -249,7 +250,7 @@ Salida real de cada ejecución en `docs/evidencia/` (detalle por etapa en `docs/
 - **Punto de acceso** (`src/punto_acceso.py`, usuario `u_punto`): lee el QR, llama a `p_verificar_persona`, compara el rostro con OpenCV (LBPH; el umbral sale de `parametros`) y llama a `p_registrar_acceso`. La decisión la toma Oracle; el programa solo informa. Incluye modo `--simular` para probar sin cámara.
 - **Panel web** (`src/app.py`, Flask + plantilla SB Admin): login por rol; cada rol usa su usuario de Oracle y solo ve sus pantallas. Dashboard, personas, bitácora de accesos con filtros, asistencia (programar, cancelar y cerrar sesiones), incidencias, pases, restricciones y reportes.
 - **Reportes**: agrupados en cuatro categorías; cada uno se genera como PDF en memoria (reportlab), se muestra incrustado en la página y se puede descargar en PDF o CSV.
-- **Pruebas**: 172 automáticas (Oracle real y cámara simulada), todas OK.
+- **Pruebas**: 185 automáticas (Oracle real y cámara simulada), todas OK.
 
 ## 7. Cómo reproducir
 
@@ -279,6 +280,7 @@ cp .env.example .env                     # completar las claves
 - Las sesiones se programan y cancelan desde el panel, pero no hay procedimientos para crear secciones ni inscripciones (se cargan por script).
 - El rostro no se registra desde la web: se hace en el punto de acceso (opción 2.3 del menú de consola).
 - La cámara real y el panel en un navegador de escritorio no se probaron: se verificaron con cámara simulada, el cliente de pruebas de Flask y capturas de Firefox sin interfaz (incluida la del PDF incrustado).
+- El despliegue en un servidor (Oracle Database Free, ARM, HTTPS) está documentado en `DESPLIEGUE.md` y no se ha probado.
 - El PDF muestra como máximo 1000 filas y recorta las celdas de más de 400 caracteres; el CSV trae todo.
 - Los rostros y modelos LBPH siguen en disco (`datos/`, fuera del repositorio), no en la base.
 - Las claves de los usuarios de la base están en `00_admin.sql` por ser un proyecto de curso.

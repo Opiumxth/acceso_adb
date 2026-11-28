@@ -1,0 +1,90 @@
+TANDA 4 - Despliegue y documentacion
+Fecha: 2026-11-27 21:22 -05
+
+1. Carga completa con deploy/cargar_base.sh --reiniciar --si
+Base: servicio XEPDB1 (contenedor oracle-xe), entorno local
+  ok  00_admin.sql
+  ok  claves de los usuarios (segun .env)
+  ok  99_reset.sql
+  ok  01_esquema.sql
+  ok  02_datos.sql
+  ok  03_procedimientos.sql
+  ok  04_reportes.sql
+  ok  05_triggers.sql
+  ok  07_reportes_basicos.sql
+  ok  08_reportes_completos.sql
+  ok  09_control.sql
+  ok  10_permisos.sql
+Base cargada.
+
+2. Pasos 'Como evaluarlo' del README (accesos)
+Punto de control 1 | umbral LBPH 40 | usuario Oracle u_punto
+========================================================
+  ACCESO PERMITIDO
+  Persona   : Ricardo Salas Medina (vigilante)
+  Punto     : 1
+  Confianza : 21.50 (menor es mejor)
+  Registro  : #1520
+========================================================
+Punto de control 1 | umbral LBPH 40 | usuario Oracle u_punto
+========================================================
+  ACCESO DENEGADO
+  Persona   : Ana Torres Quispe (estudiante)
+  Punto     : 1
+  Confianza : 68.50 (menor es mejor)
+  Motivo    : rostro_no_coincide - El rostro no coincide con el del QR.
+  Registro  : #1521
+========================================================
+
+1 row updated.
+
+
+Commit complete.
+
+Punto de control 4 | umbral LBPH 40 | usuario Oracle u_punto
+========================================================
+  ACCESO PERMITIDO
+  Persona   : Ana Torres Quispe (estudiante)
+  Punto     : 4
+  Confianza : 24.50 (menor es mejor)
+  Registro  : #1522
+========================================================
+
+3. Bloque de pruebas del README (base recien cargada)
+Base cargada.
+test_03     ORA-00942=0 PLS-00201=0 lineas ORA-=0 compilacion=0
+test_04     ORA-00942=0 PLS-00201=0 lineas ORA-=0 compilacion=0
+test_05_06  ORA-00942=7 PLS-00201=11 lineas ORA-=29 compilacion=0
+test_07     ORA-00942=0 PLS-00201=5 lineas ORA-=10 compilacion=0
+test_08     ORA-00942=0 PLS-00201=4 lineas ORA-=9 compilacion=0
+test_09     ORA-00942=1 PLS-00201=4 lineas ORA-=9 compilacion=0
+RESULTADO K02: OK
+RESULTADO K01: OK (importancias baja, media y alta)
+RESULTADO K03: OK
+RESULTADO K05: OK
+RESULTADO K04: OK
+RESULTADO C03: OK, la vista previa coincide en 5 de 5
+Ran 185 tests in 34.525s
+OK
+Ran 185 tests in 34.525s
+
+OK
+
+4. Panel con gunicorn en modo produccion (PANEL_COOKIE_SEGURA=1, PANEL_PROXY=1)
+login GET 200 | atributos: Secure; HttpOnly; Path=/; SameSite=Lax
+login POST 302 -> /
+12 PDF seguidos: {(200, b'%PDF-')} | inline; filename="indice-puntualidad.pdf"
+docente en reporte de seguridad: 403
+sin sesion tras un proxy: 302 -> /login?siguiente=/personas
+estilos: 200
+
+5. El cargador se niega cuando debe
+ERROR: la base ya tiene 24 tablas. Use --reiniciar para borrarlas y cargar de nuevo.
+ERROR: produccion: ponga en .env una clave propia para el usuario system
+ORA-01017: invalid username/password; logon denied
+ERROR: fallo 00_admin.sql
+
+6. Archivos de despliegue (solo revisados, no ejecutados)
+docker compose config: valido
+docker compose config con clave definida: valido
+avisos de systemd-analyze sobre el servicio: 0

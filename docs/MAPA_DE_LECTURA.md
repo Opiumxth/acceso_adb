@@ -23,7 +23,7 @@ Hay más términos en la sección 6.
 | 2 reportes específicos nuevos y 10 completos (`sql/08_reportes_completos.sql`) | Existen y están en el panel |
 | 5 reportes de control (`sql/09_control.sql`) | Existen y están en el panel |
 | Reportes en PDF dentro del panel | Existe para los 35 reportes: PDF incrustado, descarga PDF y CSV |
-| Documento de despliegue y guía del tutorial | **No existen todavía** |
+| Archivos de despliegue (`deploy/`) y guías en `docs/` | Existen. El despliegue en un servidor no se ha probado |
 
 ## 1. Vista general
 
@@ -155,11 +155,14 @@ Qué significa la columna "Lectura": **entero** (léelo completo), **hojear** (m
 | `sql/05_triggers.sql` | Auditoría | 144 | entero |
 | `sql/08_reportes_completos.sql` | 10 reportes completos | 1376 | hojear (Etapa 11) |
 | `sql/09_control.sql` | 5 reportes de control | 724 | hojear (Etapa 12) |
-| `sql/demo_control.sql` | Datos para demostrar los controles (opcional) | 73 | hojear |
+| `sql/demo_control.sql` | Datos para demostrar los controles (opcional) | 81 | hojear |
 | `sql/10_permisos.sql` | Permisos por rol | 194 | entero |
 | `sql/07_reportes_basicos.sql` | 10 reportes básicos | 448 | hojear (lee 3 o 4) |
 | `sql/test_08.sql` | Prueba de específicos nuevos y completos | 307 | hojear |
 | `sql/test_09.sql` | Prueba de los reportes de control | 305 | hojear |
+| `deploy/cargar_base.sh` | Carga los scripts 00 a 10 | 181 | hojear |
+| `deploy/docker-compose.yml`, `deploy/Dockerfile` | Alternativa con contenedores (no probada) | no aplica | saltar |
+| `deploy/control-acceso.service` | Mantiene el panel encendido en un servidor | 19 | saltar |
 | `sql/99_reset.sql` | Borrar tablas | 38 | entero |
 | `sql/test_03.sql` | Prueba de procedimientos | 439 | hojear |
 | `sql/test_04.sql` | Prueba de reportes | 261 | hojear |
@@ -170,12 +173,12 @@ Qué significa la columna "Lectura": **entero** (léelo completo), **hojear** (m
 
 | Archivo | Para qué sirve | Líneas | Lectura |
 |---|---|---|---|
-| `src/config.py` | Ajustes y claves desde `.env` | 90 | entero |
+| `src/config.py` | Ajustes y claves desde `.env` | 132 | entero |
 | `src/db.py` | Conexión y errores | 67 | entero |
 | `src/repositorio.py` | Llamadas a procedimientos | 270 | entero |
 | `src/panel.py` | Reglas del panel y catálogo | 666 | entero |
 | `src/reporte_pdf.py` | PDF de un reporte | 124 | entero |
-| `src/app.py` | Rutas web | 755 | hojear (partes citadas) |
+| `src/app.py` | Rutas web | 766 | hojear (partes citadas) |
 | `src/admin.py` | Administración por consola | 53 | hojear |
 | `src/registro.py` | Alta con rostro | 113 | hojear |
 | `src/biometria.py` | Archivos biométricos | 66 | hojear |
@@ -218,18 +221,23 @@ Qué significa la columna "Lectura": **entero** (léelo completo), **hojear** (m
 | Archivo o carpeta | Para qué sirve | Líneas | Lectura |
 |---|---|---|---|
 | `tests/test_etapa6.py` | Pruebas del punto de acceso y datos | 581 | hojear |
-| `tests/test_panel.py` | Pruebas del panel web | 924 | hojear |
+| `tests/test_panel.py` | Pruebas del panel web | 925 | hojear |
 | `tests/test_reportes_basicos.py` | Pruebas de los 10 básicos | 196 | hojear |
-| `tests/test_reportes_pdf.py` | Pruebas del PDF y del catálogo | 264 | hojear |
+| `tests/test_reportes_pdf.py` | Pruebas del PDF y del catálogo | 263 | hojear |
 | `tests/test_reportes_completos.py` | Pruebas de los 12 reportes nuevos | 307 | hojear |
 | `tests/test_reportes_control.py` | Pruebas de los reportes de control | 241 | hojear |
+| `tests/test_despliegue.py` | Pruebas de configuración y del cargador | 142 | saltar |
 | `tests/utiles.py` | Ayudas de las pruebas | 34 | saltar |
-| `README.md` | Instalación y evaluación | 100 | entero |
-| `docs/RESUMEN.md` | Resumen con diagrama de tablas | 284 | entero |
+| `docs/GUION_DEMO.md` | Guion de la presentación y preguntas | 152 | entero |
+| `docs/GUIA_CAMBIOS_MENORES.md` | Mantenimiento y errores comunes | 238 | entero |
+| `docs/DESPLIEGUE.md` | Instalación en un servidor | 376 | hojear |
+| `docs/TUTORIAL_GUIA.md` | Esqueleto del tutorial en Word | 210 | hojear |
+| `README.md` | Instalación y evaluación | 261 | entero |
+| `docs/RESUMEN.md` | Resumen con diagrama de tablas | 286 | entero |
 | `docs/REPORTES.md` | Catálogo de básicos con "cómo explicarlo" | 125 | entero |
-| `docs/AVANCE.md` | Decisiones por etapa | 450 | hojear |
-| `requirements.txt` | Librerías de Python | 8 | hojear |
-| `.env.example` | Modelo del archivo `.env` | 40 | hojear |
+| `docs/AVANCE.md` | Decisiones por etapa | 470 | hojear |
+| `requirements.txt` | Librerías de Python | 9 | hojear |
+| `.env.example` | Modelo del archivo `.env` | 48 | hojear |
 | `.gitignore` | Qué no se sube a Git | 14 | hojear |
 | `docs/evidencia/` | Salidas reales de pruebas y capturas | no aplica | saltar (consultar si dudas) |
 | `latex_document/` | Informe del proyecto anterior (QR y rostro) | `main.tex`: 699 | saltar |
@@ -366,10 +374,10 @@ Pregunta: ¿quién decide si se permite el ingreso, Python u Oracle? Señala la 
 
 Abrir:
 
-- `src/app.py:35-98`: configuración, CSRF (protección de formularios, ver glosario) y permisos.
-- `src/app.py:104-121`: una conexión por pedido.
-- `src/app.py:193-258`: acciones de formulario, ingreso y salida.
-- `src/app.py:600-704`: reportes.
+- `src/app.py:37-105`: configuración, CSRF (protección de formularios, ver glosario) y permisos.
+- `src/app.py:111-128`: una conexión por pedido.
+- `src/app.py:200-265`: acciones de formulario, ingreso y salida.
+- `src/app.py:612-716`: reportes.
 - `src/panel.py:23-35` y `src/panel.py:60-89`: permisos y claves del panel.
 - `src/panel.py:122-555`: catálogo de reportes y conversión de parámetros.
 - `src/reporte_pdf.py:63-124`: cómo se arma el PDF.
@@ -479,34 +487,34 @@ Al insertar la fila en `accesos` (paso 23) se dispara además `trg_ctl_presencia
 | Paso | Archivo y líneas | Qué ocurre |
 |---|---|---|
 | 1 | `src/panel.py:55` y `src/templates/base.html:29-38` | El menú muestra "Reportes" |
-| 2 | `src/app.py:603-606` | La dirección `/reportes` responde |
-| 3 | `src/app.py:87-98` y `src/panel.py:60-61` | Exige sesión y permiso |
+| 2 | `src/app.py:615-618` | La dirección `/reportes` responde |
+| 3 | `src/app.py:94-105` y `src/panel.py:60-61` | Exige sesión y permiso |
 | 4 | `src/panel.py:509-518` | Filtra los reportes del rol y los agrupa en 4 categorías |
 | 5 | `src/templates/reportes.html:6-27` | Dibuja una tarjeta por reporte. El enlace está en la línea 19 |
-| 6 | `src/app.py:652-655` y `src/app.py:620-627` | `/reportes/asistencia-seccion`: la clave debe estar en el catálogo (404) y el rol permitido (403) |
+| 6 | `src/app.py:664-667` y `src/app.py:632-639` | `/reportes/asistencia-seccion`: la clave debe estar en el catálogo (404) y el rol permitido (403) |
 | 7 | `src/panel.py:226-235` | La entrada del catálogo: categoría, procedimiento, roles y parámetro `id_seccion` |
-| 8 | `src/app.py:656-659` | La primera vez no ejecuta. Solo muestra el formulario |
-| 9 | `src/app.py:674-678` y `src/templates/reporte.html:13-49` | Pide la lista de secciones y dibuja el formulario |
-| 10 | `src/templates/reporte.html:15` | Al pulsar Ejecutar se envía `ejecutar=1`. Es un envío GET (los datos van en la dirección), por eso no usa token CSRF (`src/app.py:68`) |
-| 11 | `src/app.py:660-661` y `src/app.py:630-637` | Convierte cada texto en el tipo correcto y lo valida (`src/panel.py:531-541`) |
-| 12 | `src/app.py:638` y `src/app.py:120-121` | Llama a `consultar` con el nombre que sale del catálogo |
-| 13 | `src/app.py:104-107` y `src/db.py:47-67` | Conecta con el usuario Oracle del rol |
+| 8 | `src/app.py:668-671` | La primera vez no ejecuta. Solo muestra el formulario |
+| 9 | `src/app.py:686-690` y `src/templates/reporte.html:13-49` | Pide la lista de secciones y dibuja el formulario |
+| 10 | `src/templates/reporte.html:15` | Al pulsar Ejecutar se envía `ejecutar=1`. Es un envío GET (los datos van en la dirección), por eso no usa token CSRF (`src/app.py:75`) |
+| 11 | `src/app.py:672-673` y `src/app.py:642-649` | Convierte cada texto en el tipo correcto y lo valida (`src/panel.py:531-541`) |
+| 12 | `src/app.py:650` y `src/app.py:127-128` | Llama a `consultar` con el nombre que sale del catálogo |
+| 13 | `src/app.py:111-114` y `src/db.py:47-67` | Conecta con el usuario Oracle del rol |
 | 14 | `src/repositorio.py:104-109` | Revisa el nombre y llama al procedimiento con un cursor vacío |
 | 15 | `sql/10_permisos.sql:89` | El docente tiene permiso (el administrador lo recibe en las líneas 145-155) |
 | 16 | `sql/04_reportes.sql:37-43` | Oracle valida la sección |
 | 17 | `sql/04_reportes.sql:45-69` | Abre el cursor con la consulta |
 | 18 | `src/repositorio.py:95-97` y `src/repositorio.py:110-112` | Convierte las filas en diccionarios y cierra el cursor |
-| 19 | `src/app.py:639-642` | Si hubo error, devuelve el mensaje |
-| 20 | `src/app.py:665-673` | Arma las direcciones del PDF, de su descarga y del CSV |
+| 19 | `src/app.py:651-654` | Si hubo error, devuelve el mensaje |
+| 20 | `src/app.py:677-685` | Arma las direcciones del PDF, de su descarga y del CSV |
 | 21 | `src/templates/reporte.html:55-66` | Muestra los botones y un `iframe` (ventana dentro de la página) con el PDF |
-| 22 | `src/app.py:681-690` | El navegador pide el PDF: otra vez valida el permiso y ejecuta el reporte |
-| 23 | `src/app.py:691-698` | Entrega título, columnas, filas, parámetros y hora local (`p_obtener_hora_local`) |
+| 22 | `src/app.py:693-702` | El navegador pide el PDF: otra vez valida el permiso y ejecuta el reporte |
+| 23 | `src/app.py:703-710` | Entrega título, columnas, filas, parámetros y hora local (`p_obtener_hora_local`) |
 | 24 | `src/reporte_pdf.py:63-124` | Arma el PDF en memoria con número de página |
-| 25 | `src/app.py:699-703` | `inline` lo muestra dentro de la página; `attachment` lo descarga |
+| 25 | `src/app.py:711-715` | `inline` lo muestra dentro de la página; `attachment` lo descarga |
 | 26 | `src/templates/reporte.html:69-74` | Debajo queda la misma información como tabla plegable |
-| 27 | `src/app.py:110-117` | Cierra la conexión al terminar cada pedido |
+| 27 | `src/app.py:117-124` | Cierra la conexión al terminar cada pedido |
 
-Descarga CSV (archivo de texto que abre una hoja de cálculo): el botón está en `src/templates/reporte.html:62`. Entra por la ruta del paso 6, pasa por `src/app.py:662-663` y arma el archivo en `src/app.py:609-617`.
+Descarga CSV (archivo de texto que abre una hoja de cálculo): el botón está en `src/templates/reporte.html:62`. Entra por la ruta del paso 6, pasa por `src/app.py:674-675` y arma el archivo en `src/app.py:621-629`.
 
 Protecciones del PDF: el texto de la base se escapa antes de dibujarlo (`src/reporte_pdf.py:39-40` y `src/reporte_pdf.py:92`), para que un dato no se interprete como código.
 
@@ -682,7 +690,7 @@ Importante: no quites el `rollback`. SQL*Plus confirma los cambios pendientes al
 
 1. Comprueba que el archivo no tenga cambios tuyos sin guardar en Git: `git status --short src/templates/reportes.html` no debe imprimir nada.
 2. En `src/templates/reportes.html:4` cambia `Reportes</h1>` por `Reportes del campus</h1>`.
-3. Si el panel estaba abierto, detenlo con Ctrl+C. Con `debug=False` (`src/app.py:755`) las plantillas no se recargan solas.
+3. Si el panel estaba abierto, detenlo con Ctrl+C. Si no arrancaste con `PANEL_DEBUG=1` (`src/app.py:766`), las plantillas no se recargan solas.
 4. Arranca el panel: `./venv/bin/python src/app.py`
 5. Abre `http://127.0.0.1:5000`, entra como Administrador (la clave está en tu `.env`) y pulsa Reportes.
 
@@ -735,13 +743,10 @@ SQL
 **Borra todos los datos de las tablas del proyecto**, incluidos los que hayas creado. No borra el contenedor ni la carpeta `datos/`.
 
 ```
-for n in 99_reset 01_esquema 02_datos 03_procedimientos 04_reportes 05_triggers 07_reportes_basicos 08_reportes_completos 09_control 10_permisos; do
-  docker cp sql/$n.sql oracle-xe:/tmp/$n.sql
-  docker exec -i oracle-xe sqlplus -s 'acceso_owner/"Owner#2026"@XEPDB1' @/tmp/$n.sql < /dev/null
-done
+deploy/cargar_base.sh --reiniciar
 ```
 
-La salida no debe mostrar errores `ORA-` ni errores de compilación.
+Pide escribir `BORRAR`. Cada script debe terminar en `ok` y al final `Base cargada.`
 
 Hazlo también el día de la presentación: los datos de prueba son relativos a la fecha de carga. Con una carga antigua, el dashboard no tiene accesos de hoy y la sesión 900 ya no está en curso.
 

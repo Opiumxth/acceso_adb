@@ -448,3 +448,23 @@ Entrar con el rol y la clave `PANEL_PASSWORD_<ROL>` de `.env` (`.env.example` ex
 
 - Suite completa: 172 pruebas de Python y 6 scripts SQL (`docs/evidencia/tanda3.txt`).
 
+---
+
+## Entrega: despliegue y documentación
+
+### Qué se hizo
+
+- `README.md` reescrito; nuevos `docs/DESPLIEGUE.md`, `GUIA_CAMBIOS_MENORES.md`, `TUTORIAL_GUIA.md` y `GUION_DEMO.md`.
+- Panel configurable por variables de entorno (`config.opciones_panel`): `PANEL_ENTORNO`, `PANEL_SECRET_KEY` obligatoria en producción, debug apagado, cookies seguras y soporte de un proxy.
+- `deploy/`: `cargar_base.sh`, `docker-compose.yml`, `Dockerfile`, servicio systemd y dependencias del servidor. `.env.ejemplo` como plantilla de servidor.
+- Borrar una persona desde el panel ya no falla en un servidor sin OpenCV.
+
+### Problema encontrado y corregido
+
+- `sql/demo_control.sql` daba un pase vigente al visitante que en los datos de prueba tiene el pase vencido y hacía fallar una prueba. Ahora registra un visitante propio.
+
+### Comprobado y no comprobado
+
+- Comprobado: el cargador contra XE (carga completa, rechazos), el panel con gunicorn en modo producción, el archivo de compose (solo lectura), el servicio con `systemd-analyze verify`, la guía para agregar un reporte (siguiéndola y restaurando) y los comandos del guion.
+- No comprobado: Oracle Database Free, la VM, Docker en ARM, la imagen del panel, `docker compose up`, HTTPS y la cámara.
+

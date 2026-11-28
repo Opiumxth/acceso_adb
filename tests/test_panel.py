@@ -870,11 +870,12 @@ class TestReportes(unittest.TestCase):
             "control-presencia": "",
             "control-asistencias": "?ejecutar=1",
         }
-        self.assertEqual(set(consultas), set(panel.REPORTES))
         for rol in ROLES:
             for clave, definicion in panel.reportes_para(rol):
                 with self.subTest(rol=rol, reporte=clave):
-                    estado, html = self.sesiones[rol].get(f"/reportes/{clave}{consultas[clave]}")
+                    # un reporte nuevo sin parametros obligatorios no necesita entrada
+                    consulta = consultas.get(clave, "?ejecutar=1")
+                    estado, html = self.sesiones[rol].get(f"/reportes/{clave}{consulta}")
                     self.assertEqual(estado, 200)
                     self.assertIn("fila(s)", html)
                     self.assertNotIn("alert-danger", html)

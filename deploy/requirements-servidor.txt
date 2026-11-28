@@ -1,0 +1,6 @@
+# Dependencias del panel en un servidor SIN camara. El punto de acceso (QR y
+# rostro) usa el requirements.txt completo de la raiz.
+oracledb>=2.0
+Flask>=3.0
+reportlab>=4.0,<5
+gunicorn>=22

@@ -6,3 +6,4 @@ zxing-cpp>=2.2       # lectura de codigos QR
 qrcode[pil]>=7.4     # generacion de codigos QR
 Flask>=3.0           # panel web (Etapa 7)
 reportlab>=4.0,<5    # PDF de los reportes del panel
+gunicorn>=22         # servidor del panel en produccion (solo Linux)

@@ -26,20 +26,27 @@ from functools import wraps
 import oracledb
 from flask import (Flask, Response, abort, flash, g, redirect, render_template,
                    request, session, url_for)
+from werkzeug.middleware.proxy_fix import ProxyFix
 
-import db            # carga .env (config) antes de leer las variables del panel
+import config        # carga .env antes de leer las variables del panel
+import db
 import panel
 import reporte_pdf
 import repositorio
 
+OPCIONES = config.opciones_panel()
+
 app = Flask(__name__)
 app.config.update(
-    SECRET_KEY=os.environ.get("PANEL_SECRET_KEY") or secrets.token_hex(32),
+    SECRET_KEY=OPCIONES["secreto"] or secrets.token_hex(32),
+    SESSION_COOKIE_SECURE=OPCIONES["cookie_segura"],
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
     PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
     MAX_CONTENT_LENGTH=64 * 1024,
 )
+if OPCIONES["proxy"]:
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 app.jinja_env.filters["valor"] = panel.valor
 app.jinja_env.filters["insignia"] = panel.clase_insignia
 app.jinja_env.filters["columna"] = panel.etiqueta_columna
@@ -369,8 +376,13 @@ def persona_eliminar(codigo):
     def operacion():
         accion = repositorio.eliminar_persona(conexion(), codigo)
         if accion == "eliminada":
-            import biometria  # carga OpenCV: solo se necesita al borrar de verdad
-            biometria.borrar_archivos(codigo)
+            try:
+                import biometria  # carga OpenCV: solo se necesita al borrar de verdad
+            except ImportError:
+                # servidor sin camara: no hay fotos ni modelo en esta maquina
+                app.logger.warning("Sin OpenCV: borre los archivos de %s en el punto de acceso", codigo)
+            else:
+                biometria.borrar_archivos(codigo)
             return f"Persona {codigo} eliminada."
         return f"La persona {codigo} tiene historial: se dio de baja (estado inactivo)."
 
@@ -751,5 +763,4 @@ if __name__ == "__main__":
     if not any(panel.clave_panel(r) for r in panel.ROLES):
         print("Aviso: no hay claves del panel. Defina PANEL_PASSWORD_ADMIN, PANEL_PASSWORD_VIGILANTE "
               "y PANEL_PASSWORD_DOCENTE en .env (ver .env.example).", file=sys.stderr)
-    app.run(host=os.environ.get("PANEL_HOST", "127.0.0.1"),
-            port=int(os.environ.get("PANEL_PORT", "5000")), debug=False)
+    app.run(host=OPCIONES["host"], port=OPCIONES["puerto"], debug=OPCIONES["debug"])

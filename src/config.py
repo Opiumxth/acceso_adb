@@ -66,6 +66,48 @@ def credenciales(rol):
     clave = os.environ.get(f"DB_PASSWORD_{rol.upper()}") or None
     return usuario, clave
 
+# ---------------------------------------------------------------------
+# Panel web: local o produccion (ver docs/DESPLIEGUE.md)
+# ---------------------------------------------------------------------
+class ConfiguracionInsegura(RuntimeError):
+    """El panel no puede arrancar en produccion con esta configuracion."""
+
+
+def _bandera(entorno, nombre, defecto):
+    texto = (entorno.get(nombre) or "").strip().lower()
+    if not texto:
+        return defecto
+    return texto in ("1", "true", "si", "yes")
+
+
+def opciones_panel(entorno=None):
+    """Opciones del panel segun las variables de entorno.
+
+    PANEL_ENTORNO=produccion exige PANEL_SECRET_KEY, apaga el modo debug y usa
+    cookies seguras (solo HTTPS) salvo que PANEL_COOKIE_SEGURA diga otra cosa.
+    """
+    entorno = os.environ if entorno is None else entorno
+    produccion = (entorno.get("PANEL_ENTORNO") or "local").strip().lower() == "produccion"
+    secreto = entorno.get("PANEL_SECRET_KEY") or None
+    if produccion and len(secreto or "") < 32:
+        raise ConfiguracionInsegura(
+            "En produccion defina PANEL_SECRET_KEY con al menos 32 caracteres "
+            "(python3 -c \"import secrets; print(secrets.token_hex(32))\").")
+    host = entorno.get("PANEL_HOST") or "127.0.0.1"
+    return {
+        "produccion": produccion,
+        "secreto": secreto,
+        # el depurador permite ejecutar codigo: solo en esta maquina y fuera de produccion
+        "debug": (_bandera(entorno, "PANEL_DEBUG", False) and not produccion
+                  and host in ("127.0.0.1", "localhost")),
+        "cookie_segura": _bandera(entorno, "PANEL_COOKIE_SEGURA", produccion),
+        # activar solo si hay UN servidor delante (Caddy o nginx) que envia X-Forwarded-*
+        "proxy": _bandera(entorno, "PANEL_PROXY", False),
+        "host": host,
+        "puerto": int(entorno.get("PANEL_PORT") or "5000"),
+    }
+
+
 # Datos biometricos en disco (no se versionan: datos/ esta en .gitignore)
 DATOS_DIR = Path(os.environ.get("DATOS_DIR", BASE_DIR / "datos")).resolve()
 ROSTROS_DIR = DATOS_DIR / "faces"       # fotos de rostro: faces/<codigo>/

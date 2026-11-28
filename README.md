@@ -54,7 +54,7 @@ Con el contenedor encendido y la base cargada (pasos 1 y 2):
    ```
    for t in test_03 test_04 test_05_06; do docker cp sql/$t.sql oracle-xe:/tmp/$t.sql; docker exec -i oracle-xe sqlplus -s 'acceso_owner/"Owner#2026"@XEPDB1' @/tmp/$t.sql < /dev/null > /tmp/$t.txt; done
    grep -c '^ORA-' /tmp/test_03.txt                                  # 0: ningún error inesperado
-   grep -c '^ORA-00942:' /tmp/test_05_06.txt; grep -c '^PLS-00201:' /tmp/test_05_06.txt   # 7 y 9 (esperados, ver abajo)
+   grep -c '^ORA-00942:' /tmp/test_05_06.txt; grep -c '^PLS-00201:' /tmp/test_05_06.txt   # 7 y 11 (esperados, ver abajo)
    ```
    Resultado esperado: `test_03` muestra cada motivo de denegación, asistencia sin duplicar, `intentos_reiterados` y `p_cerrar_sesion`; `test_04` imprime los reportes; `test_05_06` demuestra los permisos. La salida de referencia está en `docs/evidencia/`.
 2. **113 pruebas de Python** (Oracle real, cámara simulada):

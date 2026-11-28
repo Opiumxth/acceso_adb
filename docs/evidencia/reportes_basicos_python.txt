@@ -1,0 +1,29 @@
+REPORTES BASICOS - pruebas de Python (salida real)
+Fecha del equipo: 2026-11-09 23:54:06
+
+=== 1. ./venv/bin/python -m unittest tests.test_reportes_basicos -v
+test_b01_totales_coinciden_con_la_lista_de_personas (tests.test_reportes_basicos.TestReportesBasicos.test_b01_totales_coinciden_con_la_lista_de_personas) ... ok
+test_b02_acumulado_y_ventana (tests.test_reportes_basicos.TestReportesBasicos.test_b02_acumulado_y_ventana) ... ok
+test_b03_solo_activos_y_dni_oculto (tests.test_reportes_basicos.TestReportesBasicos.test_b03_solo_activos_y_dni_oculto) ... ok
+test_b04_filtro_de_fechas (tests.test_reportes_basicos.TestReportesBasicos.test_b04_filtro_de_fechas) ... ok
+test_b04_y_b05_son_coherentes_entre_si (tests.test_reportes_basicos.TestReportesBasicos.test_b04_y_b05_son_coherentes_entre_si) ... ok
+test_b06_total_coincide_con_r_incidencias (tests.test_reportes_basicos.TestReportesBasicos.test_b06_total_coincide_con_r_incidencias) ... ok
+test_b07_clasificacion_y_vigentes (tests.test_reportes_basicos.TestReportesBasicos.test_b07_clasificacion_y_vigentes) ... ok
+test_b08_zonas (tests.test_reportes_basicos.TestReportesBasicos.test_b08_zonas) ... ok
+test_b09_sesiones_por_estado (tests.test_reportes_basicos.TestReportesBasicos.test_b09_sesiones_por_estado) ... ok
+test_b10_registra_al_usuario_que_hizo_el_cambio (tests.test_reportes_basicos.TestReportesBasicos.test_b10_registra_al_usuario_que_hizo_el_cambio) ... ok
+test_columnas_filas_y_permisos_de_cada_reporte (tests.test_reportes_basicos.TestReportesBasicos.test_columnas_filas_y_permisos_de_cada_reporte) ... ok
+test_los_reportes_no_modifican_datos (tests.test_reportes_basicos.TestReportesBasicos.test_los_reportes_no_modifican_datos) ... ok
+test_parametros_invalidos (tests.test_reportes_basicos.TestReportesBasicos.test_parametros_invalidos) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.591s
+
+OK
+
+=== 2. SUITE COMPLETA: ./venv/bin/python -m unittest discover -s tests
+..............................................................................................................................
+----------------------------------------------------------------------
+Ran 126 tests in 22.433s
+
+OK

@@ -126,6 +126,10 @@ prompt -- 2.4 reporte de seguridad r_accesos_denegados: debe FALLAR (PLS-00201)
 exec r_accesos_denegados(null, null, :c)
 prompt -- 2.4b r_resumen_hoy (consulta del panel de seguridad): debe FALLAR (PLS-00201)
 exec r_resumen_hoy(:c)
+prompt -- 2.4c reporte basico de asistencia r_sesiones_por_estado funciona; el de seguridad r_accesos_por_resultado: debe FALLAR (PLS-00201)
+exec r_sesiones_por_estado(1, :c)
+print c
+exec r_accesos_por_resultado(null, null, :c)
 prompt -- 2.5 SELECT directo sobre inscripciones: debe FALLAR (ORA-00942)
 select count(*) from inscripciones;
 
@@ -165,6 +169,11 @@ exec r_accesos_bitacora(null, null, 'denegado', null, null, 3, :c)
 print c
 exec r_restricciones(:c)
 print c
+
+prompt -- 3.4c reporte basico de seguridad r_accesos_por_resultado funciona; r_personas_por_tipo (solo admin): debe FALLAR (PLS-00201)
+exec r_accesos_por_resultado(null, null, :c)
+print c
+exec r_personas_por_tipo(null, :c)
 
 prompt -- 3.5 lo que no le corresponde: PLS-00201 (x3) y ORA-00942
 exec p_registrar_persona('88000009', 'No Debe Crearse', '88000009', null, 'visitante', null, null, null, :ip)

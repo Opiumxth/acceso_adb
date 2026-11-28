@@ -1,0 +1,288 @@
+
+=====================================================================
+0. PREPARACION: filas de auditoria (alta, cambio y baja de una persona)
+=====================================================================
+
+=====================================================================
+B01 r_personas_por_tipo
+=====================================================================
+-- todas las personas
+
+TIPO		     TOTAL PORCENTAJE	 ACTIVOS PRIMER_REGISTRO ULTIMO_REGISTRO
+--------------- ---------- ---------- ---------- --------------- ---------------
+Estudiante		11	 57.9	       9 2026-09-10	 2026-11-09
+Docente 		 3	 15.8	       3 2026-07-12	 2026-07-12
+Visitante		 3	 15.8	       2 2026-10-30	 2026-11-09
+Administrativo		 1	  5.3	       1 2026-07-12	 2026-07-12
+Vigilante		 1	  5.3	       1 2026-07-12	 2026-07-12
+-- solo las activas
+
+TIPO		     TOTAL PORCENTAJE	 ACTIVOS PRIMER_REGISTRO ULTIMO_REGISTRO
+--------------- ---------- ---------- ---------- --------------- ---------------
+Estudiante		 9	 56.3	       9 2026-09-10	 2026-09-10
+Docente 		 3	 18.8	       3 2026-07-12	 2026-07-12
+Visitante		 2	 12.5	       2 2026-10-30	 2026-11-08
+Administrativo		 1	  6.3	       1 2026-07-12	 2026-07-12
+Vigilante		 1	  6.3	       1 2026-07-12	 2026-07-12
+
+=====================================================================
+B02 r_personas_nuevas_por_mes
+=====================================================================
+-- ultimos 12 meses (parametro nulo = 12)
+
+MES	      ALTAS  ACUMULADO
+-------- ---------- ----------
+2026-07 	  5	     5
+2026-09 	 10	    15
+2026-10 	  1	    16
+2026-11 	  3	    19
+-- ultimos 3 meses
+
+MES	      ALTAS  ACUMULADO
+-------- ---------- ----------
+2026-09 	 10	    10
+2026-10 	  1	    11
+2026-11 	  3	    14
+
+=====================================================================
+B03 r_listado_personas_activas
+=====================================================================
+-- visitantes y docentes
+
+CODIGO	  NOMBRE		 PRIMER_NOMBRE LARGO_NOMBRE TIPO	    DNI 	      CORREO			   MESES_REGISTRADO
+--------- ---------------------- ------------- ------------ --------------- ----------------- ---------------------------- ----------------
+10000001  Carlos Mendoza Rios	 CARLOS 		 19 docente	    401*****	      carlos.mendoza@campus.test		3.9
+10000003  Jorge Paredes Vega	 JORGE			 18 docente	    401*****	      jorge.paredes@campus.test 		3.9
+10000002  Lucia Fernandez Soto	 LUCIA			 20 docente	    401*****	      lucia.fernandez@campus.test		3.9
+
+CODIGO	  NOMBRE		 PRIMER_NOMBRE LARGO_NOMBRE TIPO	    DNI 	      CORREO			   MESES_REGISTRADO
+--------- ---------------------- ------------- ------------ --------------- ----------------- ---------------------------- ----------------
+99000001  Elena Paz Cardenas	 ELENA			 18 visitante	    760*****	      elena.paz@externo.test			  0
+99000002  Hugo Villanueva Rey	 HUGO			 19 visitante	    760*****	      hugo.villanueva@externo.test		 .3
+
+=====================================================================
+B04 r_accesos_por_resultado
+=====================================================================
+-- toda la historia
+
+RESULTADO  METODO	   TOTAL PORCENTAJE PERSONAS_DISTINTAS CONFIANZA_PROMEDIO CONFIANZA_MINIMA CONFIANZA_MAXIMA ULTIMO
+---------- ---------- ---------- ---------- ------------------ ------------------ ---------------- ---------------- ----------------
+denegado   simulado	      15	2.7		     7		    27.32		20	       68.5 2026-11-09 23:53
+denegado   qr_rostro	       8	1.5		     5		    32.26	      20.1	       68.5 2026-11-08 08:20
+permitido  simulado	     519       94.9		    18		    25.28		12	      37.95 2026-11-09 23:53
+permitido  qr_rostro	       5	 .9		     2		    22.66	      19.8	       25.3 2026-11-08 12:30
+-- ultimos 7 dias (dias de la hora local)
+
+RESULTADO  METODO	   TOTAL PORCENTAJE PERSONAS_DISTINTAS CONFIANZA_PROMEDIO CONFIANZA_MINIMA CONFIANZA_MAXIMA ULTIMO
+---------- ---------- ---------- ---------- ------------------ ------------------ ---------------- ---------------- ----------------
+denegado   simulado	      15	5.8		     7		    27.32		20	       68.5 2026-11-09 23:53
+denegado   qr_rostro	       8	3.1		     5		    32.26	      20.1	       68.5 2026-11-08 08:20
+permitido  simulado	     233	 90		    18		    25.52	     12.14	      37.95 2026-11-09 23:53
+permitido  qr_rostro	       3	1.2		     1		     21.1	      19.8	       22.1 2026-11-08 12:30
+
+=====================================================================
+B05 r_denegados_por_motivo
+=====================================================================
+
+MOTIVO					      TOTAL PORCENTAJE CODIGOS_DISTINTOS CODIGOS				  ULTIMO
+---------------------------------------- ---------- ---------- ----------------- ---------------------------------------- ----------------
+codigo_inexistente				  8	  34.8		       2 00000000, 12345678			  2026-11-09 23:53
+sin_pase_vigente				  4	  17.4		       2 99000001, 99000002			  2026-11-09 23:53
+persona_inactiva				  3	    13		       2 25200009, 25200012			  2026-11-09 23:53
+persona_restringida				  3	    13		       2 25200010, 25200012			  2026-11-09 23:53
+fuera_de_horario				  2	   8.7		       2 25200001, 25200006			  2026-11-09 23:53
+rostro_no_coincide				  2	   8.7		       1 25200003				  2026-11-09 23:53
+zona_no_autorizada				  1	   4.3		       1 25200001				  2026-11-09 23:53
+
+=====================================================================
+B06 r_incidencias_por_gravedad
+=====================================================================
+-- todas
+
+GRAVEDAD       TOTAL   ABIERTAS EN_REVISION  RESUELTAS DEL_SISTEMA DEL_VIGILANTE DIAS_PENDIENTE_MAS_ANTIGUA ULTIMA
+--------- ---------- ---------- ----------- ---------- ----------- ------------- -------------------------- -------------------
+alta		   3	      3 	  0	     0		 3	       0			1.6 2026-11-09 23:53
+media		   4	      2 	  0	     2		 2	       2			2.6 2026-11-09 23:53
+baja		   3	      0 	  1	     2		 0	       3			3.3 2026-11-09 23:53
+-- solo las abiertas
+
+GRAVEDAD       TOTAL   ABIERTAS EN_REVISION  RESUELTAS DEL_SISTEMA DEL_VIGILANTE DIAS_PENDIENTE_MAS_ANTIGUA ULTIMA
+--------- ---------- ---------- ----------- ---------- ----------- ------------- -------------------------- -------------------
+alta		   3	      3 	  0	     0		 3	       0			1.6 2026-11-09 23:53
+media		   2	      2 	  0	     0		 1	       1			2.6 2026-11-09 23:53
+
+=====================================================================
+B07 r_restricciones_duracion
+=====================================================================
+
+ID_RESTRICCION ID_PERSONA ESTADO       DESDE		HASTA		       DIAS DURACION  MOTIVO
+-------------- ---------- ------------ ---------------- ---------------- ---------- --------- ----------------------------------------
+	  1000	       19 vigente      2026-11-04 00:00 indefinida		  6 media     Sancion disciplinaria pendiente de resol
+											      ucion
+
+	  1001	     1000 levantada    2026-11-09 23:53 2026-11-09 23:53	  0 corta     Restriccion de prueba
+	  1002	       31 levantada    2026-11-09 23:53 2026-11-09 23:53	  0 corta     Prueba de permisos del vigilante
+	  1003	     1002 levantada    2026-11-09 23:53 2026-11-09 23:53	  0 corta     Prueba de auditoria
+
+=====================================================================
+B08 r_zonas_resumen
+=====================================================================
+
+TIPO		     ZONAS AFORO_TOTAL AFORO_PROMEDIO AFORO_MAXIMO     PUESTO NOMBRES
+--------------- ---------- ----------- -------------- ------------ ---------- ------------------------------------------------------------
+biblioteca		 1	   120		  120	       120	    1 Biblioteca Central
+aula			 2	    80		   40		40	    2 Aula A-101, Aula A-102
+laboratorio		 1	    30		   30		30	    3 Laboratorio de Computo 1
+administrativa		 1	    15		   15		15	    4 Oficina de Administracion
+puerta			 1	     0					    5 Puerta Principal
+
+=====================================================================
+B09 r_sesiones_por_estado
+=====================================================================
+-- todas las secciones
+
+ESTADO		  TOTAL  SECCIONES PRIMERA	       ULTIMA		   DURACION_PROM_MIN
+------------ ---------- ---------- ------------------- ------------------- -----------------
+cerrada 	     26 	 4 2026-09-28 08:00    2026-11-09 23:33 		  90
+-- seccion 1
+
+ESTADO		  TOTAL  SECCIONES PRIMERA	       ULTIMA		   DURACION_PROM_MIN
+------------ ---------- ---------- ------------------- ------------------- -----------------
+cerrada 	      8 	 1 2026-09-28 08:00    2026-11-09 23:33 		  90
+
+=====================================================================
+B10 r_auditoria_por_usuario
+=====================================================================
+
+USUARIO        TABLA	      OPERACION      TOTAL PRIMERA	       ULTIMA
+-------------- -------------- --------- ---------- ------------------- -------------------
+ACCESO_OWNER   PERSONAS       DELETE		 2 2026-11-09 23:53:50 2026-11-09 23:53:54
+ACCESO_OWNER   PERSONAS       INSERT		 3 2026-11-09 23:53:49 2026-11-09 23:53:54
+ACCESO_OWNER   PERSONAS       UPDATE		 3 2026-11-09 23:53:49 2026-11-09 23:53:54
+ACCESO_OWNER   RESTRICCIONES  INSERT		 1 2026-11-09 23:53:49 2026-11-09 23:53:49
+ACCESO_OWNER   RESTRICCIONES  UPDATE		 1 2026-11-09 23:53:49 2026-11-09 23:53:49
+U_ADMIN        PERSONAS       DELETE		 1 2026-11-09 23:53:53 2026-11-09 23:53:53
+U_ADMIN        PERSONAS       INSERT		 2 2026-11-09 23:53:53 2026-11-09 23:53:53
+U_ADMIN        PERSONAS       UPDATE		 2 2026-11-09 23:53:53 2026-11-09 23:53:53
+U_ADMIN        RESTRICCIONES  INSERT		 1 2026-11-09 23:53:53 2026-11-09 23:53:53
+U_ADMIN        RESTRICCIONES  UPDATE		 1 2026-11-09 23:53:53 2026-11-09 23:53:53
+U_VIGILANTE    RESTRICCIONES  INSERT		 1 2026-11-09 23:53:53 2026-11-09 23:53:53
+U_VIGILANTE    RESTRICCIONES  UPDATE		 1 2026-11-09 23:53:53 2026-11-09 23:53:53
+
+=====================================================================
+11. ERRORES CONTROLADOS (los parametros invalidos no rompen nada)
+=====================================================================
+11.1 B01 estado invalido       -> ORA-20001: Estado no valido: quizas
+11.2 B02 meses = 0	       -> ORA-20001: Los meses deben ser un entero entre 1 y 60
+11.3 B02 meses = 61	       -> ORA-20001: Los meses deben ser un entero entre 1 y 60
+11.4 B03 tipo invalido	       -> ORA-20001: Tipo de persona no valido: alien
+11.5 B04 fechas al reves       -> ORA-20001: La fecha desde no puede ser posterior a la fecha hasta
+11.6 B05 fechas al reves       -> ORA-20001: La fecha desde no puede ser posterior a la fecha hasta
+11.7 B06 estado invalido       -> ORA-20001: Estado no valido: cerrada
+11.8 B07 estado invalido       -> ORA-20001: Estado no valido: activa
+11.9 B09 seccion inexistente   -> ORA-20002: La seccion 999 no existe
+11.10 B10 fechas al reves      -> ORA-20001: La fecha desde no puede ser posterior a la fecha hasta
+
+=====================================================================
+12. PERMISOS POR ROL (PLS-00201 = el rol no tiene EXECUTE sobre ese reporte)
+=====================================================================
+-- 12.1 u_vigilante: reportes de seguridad SI; datos de personas y asistencia NO
+USER is "U_VIGILANTE"
+
+RESULTADO  METODO	   TOTAL PORCENTAJE PERSONAS_DISTINTAS CONFIANZA_PROMEDIO CONFIANZA_MINIMA CONFIANZA_MAXIMA ULTIMO
+---------- ---------- ---------- ---------- ------------------ ------------------ ---------------- ---------------- ----------------
+denegado   simulado	      15	2.7		     7		    27.32		20	       68.5 2026-11-09 23:53
+denegado   qr_rostro	       8	1.5		     5		    32.26	      20.1	       68.5 2026-11-08 08:20
+permitido  simulado	     519       94.9		    18		    25.28		12	      37.95 2026-11-09 23:53
+permitido  qr_rostro	       5	 .9		     2		    22.66	      19.8	       25.3 2026-11-08 12:30
+
+TIPO		     ZONAS AFORO_TOTAL AFORO_PROMEDIO AFORO_MAXIMO     PUESTO NOMBRES
+--------------- ---------- ----------- -------------- ------------ ---------- ------------------------------------------------------------
+biblioteca		 1	   120		  120	       120	    1 Biblioteca Central
+aula			 2	    80		   40		40	    2 Aula A-101, Aula A-102
+laboratorio		 1	    30		   30		30	    3 Laboratorio de Computo 1
+administrativa		 1	    15		   15		15	    4 Oficina de Administracion
+puerta			 1	     0					    5 Puerta Principal
+-- debe FALLAR (PLS-00201): B01, B09 y B10
+BEGIN r_personas_por_tipo(null, :c); END;
+
+      *
+ERROR at line 1:
+ORA-06550: line 1, column 7:
+PLS-00201: identifier 'R_PERSONAS_POR_TIPO' must be declared
+ORA-06550: line 1, column 7:
+PL/SQL: Statement ignored
+
+
+BEGIN r_sesiones_por_estado(null, :c); END;
+
+      *
+ERROR at line 1:
+ORA-06550: line 1, column 7:
+PLS-00201: identifier 'R_SESIONES_POR_ESTADO' must be declared
+ORA-06550: line 1, column 7:
+PL/SQL: Statement ignored
+
+
+BEGIN r_auditoria_por_usuario(null, null, :c); END;
+
+      *
+ERROR at line 1:
+ORA-06550: line 1, column 7:
+PLS-00201: identifier 'R_AUDITORIA_POR_USUARIO' must be declared
+ORA-06550: line 1, column 7:
+PL/SQL: Statement ignored
+
+
+-- 12.2 u_docente: asistencia SI; seguridad NO
+USER is "U_DOCENTE"
+
+ESTADO		  TOTAL  SECCIONES PRIMERA	       ULTIMA		   DURACION_PROM_MIN
+------------ ---------- ---------- ------------------- ------------------- -----------------
+cerrada 	      8 	 1 2026-09-28 08:00    2026-11-09 23:33 		  90
+-- debe FALLAR (PLS-00201): B04 y B05
+BEGIN r_accesos_por_resultado(null, null, :c); END;
+
+      *
+ERROR at line 1:
+ORA-06550: line 1, column 7:
+PLS-00201: identifier 'R_ACCESOS_POR_RESULTADO' must be declared
+ORA-06550: line 1, column 7:
+PL/SQL: Statement ignored
+
+
+BEGIN r_denegados_por_motivo(null, null, :c); END;
+
+      *
+ERROR at line 1:
+ORA-06550: line 1, column 7:
+PLS-00201: identifier 'R_DENEGADOS_POR_MOTIVO' must be declared
+ORA-06550: line 1, column 7:
+PL/SQL: Statement ignored
+
+
+-- 12.3 u_admin: los 10 reportes
+USER is "U_ADMIN"
+
+TIPO		     TOTAL PORCENTAJE	 ACTIVOS PRIMER_REGISTRO ULTIMO_REGISTRO
+--------------- ---------- ---------- ---------- --------------- ---------------
+Estudiante		 9	 56.3	       9 2026-09-10	 2026-09-10
+Docente 		 3	 18.8	       3 2026-07-12	 2026-07-12
+Visitante		 2	 12.5	       2 2026-10-30	 2026-11-08
+Administrativo		 1	  6.3	       1 2026-07-12	 2026-07-12
+Vigilante		 1	  6.3	       1 2026-07-12	 2026-07-12
+
+USUARIO        TABLA	      OPERACION      TOTAL PRIMERA	       ULTIMA
+-------------- -------------- --------- ---------- ------------------- -------------------
+ACCESO_OWNER   PERSONAS       DELETE		 2 2026-11-09 23:53:50 2026-11-09 23:53:54
+ACCESO_OWNER   PERSONAS       INSERT		 3 2026-11-09 23:53:49 2026-11-09 23:53:54
+ACCESO_OWNER   PERSONAS       UPDATE		 3 2026-11-09 23:53:49 2026-11-09 23:53:54
+ACCESO_OWNER   RESTRICCIONES  INSERT		 1 2026-11-09 23:53:49 2026-11-09 23:53:49
+ACCESO_OWNER   RESTRICCIONES  UPDATE		 1 2026-11-09 23:53:49 2026-11-09 23:53:49
+U_ADMIN        PERSONAS       DELETE		 1 2026-11-09 23:53:53 2026-11-09 23:53:53
+U_ADMIN        PERSONAS       INSERT		 2 2026-11-09 23:53:53 2026-11-09 23:53:53
+U_ADMIN        PERSONAS       UPDATE		 2 2026-11-09 23:53:53 2026-11-09 23:53:53
+U_ADMIN        RESTRICCIONES  INSERT		 1 2026-11-09 23:53:53 2026-11-09 23:53:53
+U_ADMIN        RESTRICCIONES  UPDATE		 1 2026-11-09 23:53:53 2026-11-09 23:53:53
+U_VIGILANTE    RESTRICCIONES  INSERT		 1 2026-11-09 23:53:53 2026-11-09 23:53:53
+U_VIGILANTE    RESTRICCIONES  UPDATE		 1 2026-11-09 23:53:53 2026-11-09 23:53:53

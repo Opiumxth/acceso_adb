@@ -43,7 +43,7 @@ Ricardo Salas Medina	 vigilante    activo		  1
 
 RESULTADO  MOTIVO		   ID_ACCESO
 ---------- ---------------------- ----------
-permitido  -				1530
+permitido  -				1545
 -- 1.6 p_obtener_parametro funciona (el punto lee el umbral LBPH)
 
 UMBRAL
@@ -143,6 +143,21 @@ ORA-06550: line 1, column 7:
 PL/SQL: Statement ignored
 
 
+-- 2.4c reporte basico de asistencia r_sesiones_por_estado funciona; el de seguridad r_accesos_por_resultado: debe FALLAR (PLS-00201)
+
+ESTADO	   TOTAL  SECCIONES PRIMERA	     ULTIMA	      DURACION_PROM_MIN
+---------- ----- ---------- ---------------- ---------------- -----------------
+cerrada        8	  1 2026-09-28 08:00 2026-11-09 23:33		     90
+BEGIN r_accesos_por_resultado(null, null, :c); END;
+
+      *
+ERROR at line 1:
+ORA-06550: line 1, column 7:
+PLS-00201: identifier 'R_ACCESOS_POR_RESULTADO' must be declared
+ORA-06550: line 1, column 7:
+PL/SQL: Statement ignored
+
+
 -- 2.5 SELECT directo sobre inscripciones: debe FALLAR (ORA-00942)
 select count(*) from inscripciones
                      *
@@ -159,12 +174,12 @@ USER is "U_VIGILANTE"
 
 RESULTADO  MOTIVO		   ID_ACCESO
 ---------- ---------------------- ----------
-permitido  -				1531
+permitido  -				1546
 -- 3.2 pases: emitir para el visitante 31 (zona 2) y revocarlo
 
    ID_PASE
 ----------
-      1021
+      1003
 -- 3.3 incidencias: registrar y resolver
 
 ID_INCIDENCIA
@@ -172,52 +187,49 @@ ID_INCIDENCIA
 	 1009
 -- 3.3b restricciones: registrar y levantar una al visitante 31 (queda en la auditoria como U_VIGILANTE)
 -- 3.4 reporte de seguridad r_accesos_denegados de hoy funciona
-
-MOTIVO		       ZONA		      TOTAL CODIGOS_DISTINTOS PRIMERO	       ULTIMO
----------------------- ---------------------- ----- ----------------- ---------------- ----------------
-codigo_inexistente     Puerta Principal 	  5		    2 2026-10-31 16:06 2026-10-31 16:06
-codigo_inexistente     Subtotal del motivo	  5		    2 2026-10-31 16:06 2026-10-31 16:06
-fuera_de_horario       Puerta Principal 	  1		    1 2026-10-31 16:06 2026-10-31 16:06
-fuera_de_horario       Subtotal del motivo	  1		    1 2026-10-31 16:06 2026-10-31 16:06
-persona_inactiva       Puerta Principal 	  2		    2 2026-10-31 16:06 2026-10-31 16:06
-persona_inactiva       Subtotal del motivo	  2		    2 2026-10-31 16:06 2026-10-31 16:06
-persona_restringida    Puerta Principal 	  2		    2 2026-10-31 16:06 2026-10-31 16:06
-persona_restringida    Subtotal del motivo	  2		    2 2026-10-31 16:06 2026-10-31 16:06
-rostro_no_coincide     Puerta Principal 	  1		    1 2026-10-31 16:06 2026-10-31 16:06
-rostro_no_coincide     Subtotal del motivo	  1		    1 2026-10-31 16:06 2026-10-31 16:06
-sin_pase_vigente       Aula A-101		  2		    2 2026-10-31 16:06 2026-10-31 16:06
-sin_pase_vigente       Puerta Principal 	  1		    1 2026-10-31 16:06 2026-10-31 16:06
-sin_pase_vigente       Subtotal del motivo	  3		    2 2026-10-31 16:06 2026-10-31 16:06
-zona_no_autorizada     Oficina de Administrac	  1		    1 2026-10-31 16:06 2026-10-31 16:06
-		       ion
-
-zona_no_autorizada     Subtotal del motivo	  1		    1 2026-10-31 16:06 2026-10-31 16:06
-TOTAL GENERAL	       -			 15		    9 2026-10-31 16:06 2026-10-31 16:06
 -- 3.4b consultas del panel: resumen del dia, bitacora de denegados y restricciones vigentes
 
 FECHA_HORA_LOCAL ACCESOS_HOY PERMITIDOS_HOY DENEGADOS_HOY PERSONAS_HOY INCIDENCIAS_ABIERTAS INCIDENCIAS_ALTAS SESIONES_EN_CURSO PASES_VIGENTES RESTRICCIONES_VIGENTES
 ---------------- ----------- -------------- ------------- ------------ -------------------- ----------------- ----------------- -------------- ----------------------
-2026-10-31 16:06	  38		 23	       15	    14			  5		    3		      0 	     1			    1
+2026-11-09 23:53	  53		 38	       15	    16			  5		    3		      0 	     1			    1
 
  ID_ACCESO FECHA_HORA	       CODIGO	 PERSONA											      TIPO_PERSONA    ZONA
 ---------- ------------------- --------- ---------------------------------------------------------------------------------------------------- --------------- ----------------------
 PUNTO										 RESULTADO  MOTIVO		   METODO	 CONFIANZA
 -------------------------------------------------------------------------------- ---------- ---------------------- ------------ ----------
-      1529 2026-10-31 16:06:02 25200012  Persona Modificada										      estudiante      Puerta Principal
+      1544 2026-11-09 23:53:50 25200012  Persona Modificada										      estudiante      Puerta Principal
 Puerta ingreso									 denegado   persona_inactiva	   simulado		22
 
-      1528 2026-10-31 16:06:02 99000002  Hugo Villanueva Rey										      visitante       Aula A-101
+      1543 2026-11-09 23:53:49 99000002  Hugo Villanueva Rey										      visitante       Aula A-101
 Aula A-101									 denegado   sin_pase_vigente	   simulado		26
 
-      1525 2026-10-31 16:06:02 25200012  Persona Modificada										      estudiante      Puerta Principal
+      1540 2026-11-09 23:53:49 25200012  Persona Modificada										      estudiante      Puerta Principal
 Puerta ingreso									 denegado   persona_restringida    simulado		22
 
 
 ID_RESTRICCION CODIGO	 NOMBRE 		  MOTIVO		 DESDE		  HASTA
 -------------- --------- ------------------------ ---------------------- ---------------- ----------------
-	  1000 25200010  Miguel Navarro Pinto	  Sancion disciplinaria  2026-10-26 00:00 indefinida
+	  1000 25200010  Miguel Navarro Pinto	  Sancion disciplinaria  2026-11-04 00:00 indefinida
 						  pendiente de resolucio
 						  n
+
+-- 3.4c reporte basico de seguridad r_accesos_por_resultado funciona; r_personas_por_tipo (solo admin): debe FALLAR (PLS-00201)
+
+RESULTADO  METODO	TOTAL PORCENTAJE PERSONAS_DISTINTAS CONFIANZA_PROMEDIO CONFIANZA_MINIMA CONFIANZA_MAXIMA ULTIMO
+---------- ------------ ----- ---------- ------------------ ------------------ ---------------- ---------------- ----------------
+denegado   simulado	   15	     2.7		  7		 27.32		     20 	    68.5 2026-11-09 23:53
+denegado   qr_rostro	    8	     1.5		  5		 32.26		   20.1 	    68.5 2026-11-08 08:20
+permitido  simulado	  519	    94.9		 18		 25.28		     12 	   37.95 2026-11-09 23:53
+permitido  qr_rostro	    5	      .9		  2		 22.66		   19.8 	    25.3 2026-11-08 12:30
+BEGIN r_personas_por_tipo(null, :c); END;
+
+      *
+ERROR at line 1:
+ORA-06550: line 1, column 7:
+PLS-00201: identifier 'R_PERSONAS_POR_TIPO' must be declared
+ORA-06550: line 1, column 7:
+PL/SQL: Statement ignored
+
 
 -- 3.5 lo que no le corresponde: PLS-00201 (x3) y ORA-00942
 BEGIN p_registrar_persona('88000009', 'No Debe Crearse', '88000009', null, 'visitante', null, null, null, :ip); END;
@@ -286,7 +298,7 @@ ESPECIALIDAD
 ----------------------------------------------------------------------------------------------------
       1002 88000001  Auditoria Prueba Uno Mod 88000001 aud1.nuevo@campus.test										    visitante	 inactivo
 		     ificada
-31-OCT-26 04.06.06.531568000 PM
+09-NOV-26 11.53.53.409852000 PM
 
 
 
@@ -297,8 +309,8 @@ ANFITRION											     ZONA_DESTINO								      DESDE
 HASTA		 HORAS_RESTANTES MOTIVO
 ---------------- --------------- ----------------------
       1000 99000001 Elena Paz Cardenas
-Carlos Mendoza Rios										     Biblioteca Central 							      2026-10-31 15:06
-2026-11-01 16:06	      24 Consulta bibliografica
+Carlos Mendoza Rios										     Biblioteca Central 							      2026-11-09 22:53
+2026-11-10 23:53	      24 Consulta bibliografica
 				  para investigacion
 
 -- 4.4 aun siendo administrador no tiene acceso directo a las tablas (ORA-00942)
@@ -315,26 +327,26 @@ ORA-00942: table or view does not exist
 
 ID_AUDITORIA TABLA	    OPERACION USUARIO	     HORA      DETALLE
 ------------ -------------- --------- -------------- --------- ---------------------------------------------------------------------------------------------------------
-	1000 PERSONAS	    INSERT    ACCESO_OWNER   21:06:01  id=1000 codigo=25200012 tipo=estudiante estado=activo nombre=Persona de Prueba
-	1001 PERSONAS	    UPDATE    ACCESO_OWNER   21:06:01  id=1000 codigo=25200012 | nombre: [Persona de Prueba] -> [Persona Modificada] correo:
+	1000 PERSONAS	    INSERT    ACCESO_OWNER   04:53:49  id=1000 codigo=25200012 tipo=estudiante estado=activo nombre=Persona de Prueba
+	1001 PERSONAS	    UPDATE    ACCESO_OWNER   04:53:49  id=1000 codigo=25200012 | nombre: [Persona de Prueba] -> [Persona Modificada] correo:
 							       [prueba@campus.test] -> [modificada@campus.test]
 
-	1002 RESTRICCIONES  INSERT    ACCESO_OWNER   21:06:02  id_restriccion=1020 persona=1000 estado=vigente fecha_fin= motivo=Restriccion de prueba
-	1003 RESTRICCIONES  UPDATE    ACCESO_OWNER   21:06:02  id_restriccion=1020 persona=1000 | estado: [vigente] -> [levantada] fecha_fin: [] -> [2026-10-31 21:06]
-	1004 PERSONAS	    UPDATE    ACCESO_OWNER   21:06:02  id=1000 codigo=25200012 | estado: [activo] -> [inactivo]
-	1005 PERSONAS	    INSERT    ACCESO_OWNER   21:06:02  id=1001 codigo=25200013 tipo=administrativo estado=activo nombre=Persona Sin Historial
-	1006 PERSONAS	    DELETE    ACCESO_OWNER   21:06:02  id=1001 codigo=25200013 tipo=administrativo estado=activo nombre=Persona Sin Historial
-	1007 RESTRICCIONES  INSERT    U_VIGILANTE    21:06:06  id_restriccion=1021 persona=31 estado=vigente fecha_fin= motivo=Prueba de permisos del vigilante
-	1008 RESTRICCIONES  UPDATE    U_VIGILANTE    21:06:06  id_restriccion=1021 persona=31 | estado: [vigente] -> [levantada] fecha_fin: [] -> [2026-10-31 21:06]
-	1009 PERSONAS	    INSERT    U_ADMIN	     21:06:06  id=1002 codigo=88000001 tipo=visitante estado=activo nombre=Auditoria Prueba Uno
-	1010 PERSONAS	    UPDATE    U_ADMIN	     21:06:06  id=1002 codigo=88000001 | nombre: [Auditoria Prueba Uno] -> [Auditoria Prueba Uno Modificada] correo:
+	1002 RESTRICCIONES  INSERT    ACCESO_OWNER   04:53:49  id_restriccion=1001 persona=1000 estado=vigente fecha_fin= motivo=Restriccion de prueba
+	1003 RESTRICCIONES  UPDATE    ACCESO_OWNER   04:53:49  id_restriccion=1001 persona=1000 | estado: [vigente] -> [levantada] fecha_fin: [] -> [2026-11-10 04:53]
+	1004 PERSONAS	    UPDATE    ACCESO_OWNER   04:53:50  id=1000 codigo=25200012 | estado: [activo] -> [inactivo]
+	1005 PERSONAS	    INSERT    ACCESO_OWNER   04:53:50  id=1001 codigo=25200013 tipo=administrativo estado=activo nombre=Persona Sin Historial
+	1006 PERSONAS	    DELETE    ACCESO_OWNER   04:53:50  id=1001 codigo=25200013 tipo=administrativo estado=activo nombre=Persona Sin Historial
+	1007 RESTRICCIONES  INSERT    U_VIGILANTE    04:53:53  id_restriccion=1002 persona=31 estado=vigente fecha_fin= motivo=Prueba de permisos del vigilante
+	1008 RESTRICCIONES  UPDATE    U_VIGILANTE    04:53:53  id_restriccion=1002 persona=31 | estado: [vigente] -> [levantada] fecha_fin: [] -> [2026-11-10 04:53]
+	1009 PERSONAS	    INSERT    U_ADMIN	     04:53:53  id=1002 codigo=88000001 tipo=visitante estado=activo nombre=Auditoria Prueba Uno
+	1010 PERSONAS	    UPDATE    U_ADMIN	     04:53:53  id=1002 codigo=88000001 | nombre: [Auditoria Prueba Uno] -> [Auditoria Prueba Uno Modificada] correo:
 							       [aud1@campus.test] -> [aud1.nuevo@campus.test]
 
-	1011 RESTRICCIONES  INSERT    U_ADMIN	     21:06:06  id_restriccion=1022 persona=1002 estado=vigente fecha_fin= motivo=Prueba de auditoria
-	1012 RESTRICCIONES  UPDATE    U_ADMIN	     21:06:06  id_restriccion=1022 persona=1002 | estado: [vigente] -> [levantada] fecha_fin: [] -> [2026-10-31 21:06]
-	1013 PERSONAS	    UPDATE    U_ADMIN	     21:06:06  id=1002 codigo=88000001 | estado: [activo] -> [inactivo]
-	1014 PERSONAS	    INSERT    U_ADMIN	     21:06:06  id=1003 codigo=88000002 tipo=visitante estado=activo nombre=Auditoria Prueba Dos
-	1015 PERSONAS	    DELETE    U_ADMIN	     21:06:06  id=1003 codigo=88000002 tipo=visitante estado=activo nombre=Auditoria Prueba Dos
+	1011 RESTRICCIONES  INSERT    U_ADMIN	     04:53:53  id_restriccion=1003 persona=1002 estado=vigente fecha_fin= motivo=Prueba de auditoria
+	1012 RESTRICCIONES  UPDATE    U_ADMIN	     04:53:53  id_restriccion=1003 persona=1002 | estado: [vigente] -> [levantada] fecha_fin: [] -> [2026-11-10 04:53]
+	1013 PERSONAS	    UPDATE    U_ADMIN	     04:53:53  id=1002 codigo=88000001 | estado: [activo] -> [inactivo]
+	1014 PERSONAS	    INSERT    U_ADMIN	     04:53:53  id=1003 codigo=88000002 tipo=visitante estado=activo nombre=Auditoria Prueba Dos
+	1015 PERSONAS	    DELETE    U_ADMIN	     04:53:53  id=1003 codigo=88000002 tipo=visitante estado=activo nombre=Auditoria Prueba Dos
 
 Resumen por usuario y operacion
 

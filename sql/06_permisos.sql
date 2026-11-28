@@ -27,6 +27,12 @@ whenever sqlerror continue
 --                       sesiones para elegir a cual consultar
 --   rol_admin         : todos los procedimientos y funciones
 --
+-- Los reportes de los modulos 07 a 09 se otorgan en la seccion 4b: el
+-- vigilante recibe los de seguridad y el docente los de asistencia; los
+-- demas son solo del admin. Si un objeto aun no existe se avisa y se otorga
+-- al volver a ejecutar este script, por eso 06 se ejecuta AL FINAL (despues
+-- de 07, 08 y 09).
+--
 -- Es re-ejecutable: primero se revocan todos los privilegios de objeto de
 -- los cuatro roles y luego se vuelven a otorgar.
 -- =====================================================================
@@ -83,6 +89,36 @@ grant execute on r_alumnos_en_riesgo  to rol_docente;
 grant execute on r_ranking_tardanzas  to rol_docente;
 grant execute on r_secciones          to rol_docente;
 grant execute on r_sesiones           to rol_docente;
+
+-- ---------------------------------------------------------------------
+-- 4b. Reportes de los modulos 07 (basicos), 08 (completos) y 09 (control)
+-- ---------------------------------------------------------------------
+declare
+    procedure conceder (p_objeto in varchar2, p_rol in varchar2) is
+        v_n number;
+    begin
+        select count(*)
+          into v_n
+          from user_objects
+         where object_name = upper(p_objeto)
+           and object_type in ('PROCEDURE', 'FUNCTION');
+        if v_n = 0 then
+            dbms_output.put_line('Aviso: ' || p_objeto
+                || ' aun no existe; se otorgara al volver a ejecutar 06');
+        else
+            execute immediate 'grant execute on ' || p_objeto || ' to ' || p_rol;
+        end if;
+    end conceder;
+begin
+    -- 07: basicos (vigilante = seguridad; docente = asistencia)
+    conceder('r_accesos_por_resultado',   'rol_vigilante');
+    conceder('r_denegados_por_motivo',    'rol_vigilante');
+    conceder('r_incidencias_por_gravedad', 'rol_vigilante');
+    conceder('r_restricciones_duracion',  'rol_vigilante');
+    conceder('r_zonas_resumen',           'rol_vigilante');
+    conceder('r_sesiones_por_estado',     'rol_docente');
+end;
+/
 
 -- ---------------------------------------------------------------------
 -- 5. rol_admin: todos los procedimientos y funciones del esquema

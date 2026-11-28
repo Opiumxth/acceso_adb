@@ -23,9 +23,11 @@ whenever sqlerror continue
 --                       p_buscar_personas (para elegir visitante y anfitrion),
 --                       los reportes de seguridad y las consultas del panel
 --                       (resumen del dia, bitacora de accesos, zonas,
---                       restricciones vigentes y p_obtener_desfase)
---   rol_docente       : reportes de asistencia y la lista de secciones y
---                       sesiones para elegir a cual consultar
+--                       restricciones vigentes, p_obtener_desfase y
+--                       p_obtener_hora_local)
+--   rol_docente       : reportes de asistencia, la lista de secciones y
+--                       sesiones para elegir a cual consultar y
+--                       p_obtener_hora_local (hora que imprime el PDF)
 --   rol_admin         : todos los procedimientos y funciones
 --
 -- Los reportes de los modulos 07 a 09 se otorgan en la seccion 4b: el
@@ -79,6 +81,7 @@ grant execute on r_resumen_hoy           to rol_vigilante;
 grant execute on r_accesos_bitacora      to rol_vigilante;
 grant execute on r_zonas                 to rol_vigilante;
 grant execute on r_restricciones         to rol_vigilante;
+grant execute on p_obtener_hora_local    to rol_vigilante;
 
 -- ---------------------------------------------------------------------
 -- 4. rol_docente
@@ -89,6 +92,7 @@ grant execute on r_alumnos_en_riesgo  to rol_docente;
 grant execute on r_ranking_tardanzas  to rol_docente;
 grant execute on r_secciones          to rol_docente;
 grant execute on r_sesiones           to rol_docente;
+grant execute on p_obtener_hora_local to rol_docente;
 
 -- ---------------------------------------------------------------------
 -- 4b. Reportes de los modulos 07 (basicos), 08 (completos) y 09 (control)

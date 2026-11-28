@@ -121,10 +121,13 @@ class TestReglasDelPanel(unittest.TestCase):
         # los GRANT de sql/10_permisos.sql: el vigilante solo ejecuta reportes de seguridad
         # y el docente solo los de asistencia
         procs = {rol: {r["procedimiento"] for _, r in panel.reportes_para(rol)} for rol in ROLES}
-        self.assertEqual(procs["vigilante"], {"r_accesos_denegados", "r_incidencias",
-                                              "r_pases_vigentes", "r_flujo_por_hora"})
+        self.assertEqual(procs["vigilante"], {
+            "r_accesos_denegados", "r_incidencias", "r_pases_vigentes", "r_flujo_por_hora",
+            "r_accesos_por_resultado", "r_denegados_por_motivo", "r_incidencias_por_gravedad",
+            "r_restricciones_duracion", "r_zonas_resumen"})
         self.assertEqual(procs["docente"], {"r_asistencia_seccion", "r_asistencia_sesion",
-                                            "r_alumnos_en_riesgo", "r_ranking_tardanzas"})
+                                            "r_alumnos_en_riesgo", "r_ranking_tardanzas",
+                                            "r_sesiones_por_estado"})
         self.assertEqual(len(procs["admin"]), len(panel.REPORTES))
 
     def test_conversion_de_parametros(self):
@@ -815,7 +818,8 @@ class TestReportes(unittest.TestCase):
             with self.subTest(rol=rol):
                 _, html = self.sesiones[rol].get("/reportes")
                 for _, definicion in panel.reportes_para(rol):
-                    self.assertIn(definicion["procedimiento"], html)
+                    if definicion["categoria"]:
+                        self.assertIn(definicion["procedimiento"], html)
                 fuera = [d for c, d in panel.REPORTES.items() if rol not in d["roles"]]
                 for definicion in fuera:
                     self.assertNotIn(definicion["procedimiento"], html)
@@ -831,6 +835,16 @@ class TestReportes(unittest.TestCase):
             "pases-vigentes": "",
             "uso-aulas": "?ejecutar=1",
             "flujo-por-hora": "?ejecutar=1&id_zona=1",
+            "personas-por-tipo": "?ejecutar=1",
+            "personas-nuevas": "?ejecutar=1&meses=12",
+            "personas-activas": "?ejecutar=1&tipo=docente",
+            "accesos-por-resultado": "?ejecutar=1",
+            "denegados-por-motivo": "?ejecutar=1",
+            "incidencias-por-gravedad": "?ejecutar=1",
+            "restricciones-por-duracion": "?ejecutar=1&estado=vigente",
+            "zonas-resumen": "",
+            "sesiones-por-estado": "?ejecutar=1&id_seccion=1",
+            "auditoria-por-usuario": "?ejecutar=1",
         }
         self.assertEqual(set(consultas), set(panel.REPORTES))
         for rol in ROLES:

@@ -3,7 +3,7 @@
 Proyecto del curso de Administración de Base de Datos (Ingeniería de Sistemas, UNMSM).
 
 Una persona pasa por un punto de control (puerta, aula o laboratorio) con QR y reconocimiento facial. Oracle decide en **una sola transacción** si se autoriza el ingreso, si cuenta como asistencia a una sesión de clase y si debe generarse una incidencia.
-La lógica vive en PL/SQL (18 procedimientos `p_*`, 16 reportes `r_*` con `REF CURSOR`, 2 triggers de auditoría), con 4 roles que solo ejecutan procedimientos y 3 tablespaces. Python (punto de acceso y menú) y un panel web Flask solo llaman a esos procedimientos.
+La lógica vive en PL/SQL (19 procedimientos `p_*`, 26 reportes y consultas `r_*` con `REF CURSOR`, 2 triggers de auditoría), con 4 roles que solo ejecutan procedimientos y 3 tablespaces. Python (punto de acceso y menú) y un panel web Flask, que muestra los reportes en PDF, solo llaman a esos procedimientos.
 
 ## Requisitos
 - Python 3.12
@@ -52,13 +52,13 @@ Con el contenedor encendido y la base cargada (pasos 1 y 2):
 
 1. **Pruebas SQL.** Cada una explica en su cabecera si necesita datos recién cargados.
    ```
-   for t in test_03 test_04 test_05_06; do docker cp sql/$t.sql oracle-xe:/tmp/$t.sql; docker exec -i oracle-xe sqlplus -s 'acceso_owner/"Owner#2026"@XEPDB1' @/tmp/$t.sql < /dev/null > /tmp/$t.txt; done
+   for t in test_03 test_04 test_05_06 test_07; do docker cp sql/$t.sql oracle-xe:/tmp/$t.sql; docker exec -i oracle-xe sqlplus -s 'acceso_owner/"Owner#2026"@XEPDB1' @/tmp/$t.sql < /dev/null > /tmp/$t.txt; done
    grep -c '^ORA-' /tmp/test_03.txt                                  # 0: ningún error inesperado
    grep -c '^ORA-00942:' /tmp/test_05_06.txt; grep -c '^PLS-00201:' /tmp/test_05_06.txt   # 7 y 11 (esperados, ver abajo)
    ```
-   Resultado esperado: `test_03` muestra cada motivo de denegación, asistencia sin duplicar, `intentos_reiterados` y `p_cerrar_sesion`; `test_04` imprime los reportes; `test_05_06` demuestra los permisos. La salida de referencia está en `docs/evidencia/`.
-2. **113 pruebas de Python** (Oracle real, cámara simulada):
-   `./venv/bin/python -m unittest discover -s tests` termina con `Ran 113 tests ... OK`.
+   Resultado esperado: `test_03` muestra cada motivo de denegación, asistencia sin duplicar, `intentos_reiterados` y `p_cerrar_sesion`; `test_04` imprime los reportes; `test_05_06` demuestra los permisos; `test_07` ejecuta los 10 reportes básicos. La salida de referencia está en `docs/evidencia/`.
+2. **147 pruebas de Python** (Oracle real, cámara simulada):
+   `./venv/bin/python -m unittest discover -s tests` termina con `Ran 147 tests ... OK`.
 3. **Acceso permitido:** `./venv/bin/python src/punto_acceso.py --simular 90000001 --rostro-ok 1 --confianza 21.5` imprime `ACCESO PERMITIDO` (el vigilante en la puerta).
 4. **Acceso denegado:** `./venv/bin/python src/punto_acceso.py --simular 25200001 --rostro-ok 0 --confianza 68.5` imprime `ACCESO DENEGADO` con el motivo `rostro_no_coincide`. Con `--simular 00000000` el motivo es `codigo_inexistente`.
 5. **Acceso con asistencia.** Poner la sesión 900 en curso "ahora", pasar al estudiante por el aula A-101 (punto 4) y ver la asistencia:
@@ -71,7 +71,7 @@ Con el contenedor encendido y la base cargada (pasos 1 y 2):
    ```
    Resultado esperado: `ACCESO PERMITIDO`. En el panel (rol Administrador): Asistencia, sección SIS301, sesión 900, donde Ana Torres Quispe figura `presente`. (El estudiante solo puede entrar al aula entre 07:00 y 22:00, hora de Lima.)
 6. **Panel con cada rol.** Iniciar `src/app.py` e ingresar con cada rol: el Administrador ve todo el menú; el Vigilante ve bitácora, incidencias, pases, restricciones y personas (solo búsqueda); el Docente ve solo Dashboard, Asistencia y Reportes. Entrar con un rol a una pantalla que no le corresponde (por ejemplo `/personas/nueva` como Vigilante) devuelve `403`.
-7. **Reporte CSV.** Como Administrador o Vigilante: Reportes, Accesos denegados, Ejecutar, Descargar CSV. El archivo empieza con `motivo,zona,total,...` y termina con la fila `TOTAL GENERAL`.
+7. **Reportes en PDF.** En Reportes aparecen cuatro categorías (hoy 10 básicos y 8 específicos; completos y de control aún vacías). Como Administrador o Vigilante: Accesos denegados, Ejecutar. El PDF se ve dentro de la página, con título, hora local, parámetros, tabla y número de página; **Descargar PDF** lo guarda y **Descargar CSV** entrega un archivo que empieza con `motivo,zona,total,...` y termina con la fila `TOTAL GENERAL`. El Docente solo ve reportes de asistencia.
 8. **Permisos de Oracle.** `u_punto` no puede leer tablas pero sí registrar accesos (sección 1 de `test_05_06.sql`).
 
 ### Qué significan los errores esperados de `test_05_06`

@@ -17,12 +17,12 @@ Hay más términos en la sección 6.
 
 | Parte | Estado |
 |---|---|
-| Base de datos: 18 tablas, 44 procedimientos, 4 funciones, 2 triggers | Existe |
-| 16 reportes en `sql/04_reportes.sql` | Existen. El panel muestra 9 como reportes; los otros 7 llenan listas y pantallas como el inicio y la bitácora |
-| 10 reportes básicos en `sql/07_reportes_basicos.sql` | Existen en la base, **sin guardar en Git** y **sin pantalla en el panel** |
+| Base de datos: 18 tablas, 45 procedimientos, 4 funciones, 2 triggers | Existe |
+| 16 reportes en `sql/04_reportes.sql` | Existen. 8 son los reportes específicos del panel; `r_asistencia_sesion` se abre desde la pantalla de una clase; los otros 7 llenan listas y pantallas |
+| 10 reportes básicos en `sql/07_reportes_basicos.sql` | Existen y están en el panel |
 | Reportes específicos nuevos, completos y de control (etapas 2 a 4 de reportes) | **No existen todavía** (`sql/08` y `sql/09` no existen) |
-| Reportes en PDF dentro del panel (etapa 5 de reportes) | **No existe todavía**. Solo hay descarga CSV |
-| Documento de despliegue y guía del tutorial (etapas 6 y 7) | **No existen todavía** |
+| Reportes en PDF dentro del panel | Existe para los 18 reportes: PDF incrustado, descarga PDF y CSV |
+| Documento de despliegue y guía del tutorial | **No existen todavía** |
 
 ## 1. Vista general
 
@@ -37,7 +37,8 @@ flowchart LR
 
     subgraph BACK["Back: Python"]
         APP["src/app.py<br/>rutas web"]
-        PAN["src/panel.py<br/>reglas del panel"]
+        PAN["src/panel.py<br/>reglas y catálogo"]
+        PDF["src/reporte_pdf.py<br/>genera el PDF"]
         REP["src/repositorio.py<br/>llama procedimientos"]
         DB["src/db.py<br/>abre la conexión"]
         CFG["src/config.py<br/>lee .env"]
@@ -63,6 +64,7 @@ flowchart LR
     PA --> REP
     PA --> CAM
     APP --> PAN
+    APP --> PDF
     APP --> REP
     REP --> DB
     DB --> CFG
@@ -87,7 +89,7 @@ flowchart LR
 | `src/templates/pases.html` | Pases de visitantes |
 | `src/templates/restricciones.html` | Personas restringidas |
 | `src/templates/reportes.html` | Tarjetas con los reportes disponibles |
-| `src/templates/reporte.html` | Formulario y tabla de un reporte |
+| `src/templates/reporte.html` | Formulario, PDF incrustado y tabla de un reporte |
 | `src/templates/error.html` | Página de error |
 | `src/templates/_macros.html` | Piezas reutilizables: tabla, etiqueta de color, botón |
 | `src/static/css/panel.css` | Estilos propios (por ejemplo el gráfico por hora) |
@@ -102,6 +104,7 @@ flowchart LR
 |---|---|
 | `src/app.py` | Rutas web (qué función responde a cada dirección) |
 | `src/panel.py` | Roles, permisos de pantalla, catálogo de reportes y formato |
+| `src/reporte_pdf.py` | Convierte las filas de un reporte en un PDF (librería reportlab) |
 | `src/repositorio.py` | Una función Python por cada llamada a la base |
 | `src/db.py` | Abre la conexión con el usuario del rol y traduce errores |
 | `src/config.py` | Lee `.env` (archivo local con claves y ajustes) |
@@ -142,12 +145,12 @@ Qué significa la columna "Lectura": **entero** (léelo completo), **hojear** (m
 | `sql/00_admin.sql` | Tablespaces, usuarios y roles | 164 | entero |
 | `sql/01_esquema.sql` | Tablas, índices y hora local | 377 | entero |
 | `sql/02_datos.sql` | Datos de prueba | 570 | hojear |
-| `sql/03_procedimientos.sql` | Operaciones `p_*` | 1280 | hojear (partes citadas) |
+| `sql/03_procedimientos.sql` | Operaciones `p_*` | 1297 | hojear (partes citadas) |
 | `sql/04_reportes.sql` | Reportes `r_*` | 776 | hojear (partes citadas) |
 | `sql/05_triggers.sql` | Auditoría | 144 | entero |
-| `sql/10_permisos.sql` | Permisos por rol | 173 | entero |
+| `sql/10_permisos.sql` | Permisos por rol | 177 | entero |
 | `sql/07_reportes_basicos.sql` | 10 reportes básicos | 448 | hojear (lee 3 o 4) |
-| `sql/99_reset.sql` | Borrar tablas | 29 | entero |
+| `sql/99_reset.sql` | Borrar tablas | 30 | entero |
 | `sql/test_03.sql` | Prueba de procedimientos | 439 | hojear |
 | `sql/test_04.sql` | Prueba de reportes | 261 | hojear |
 | `sql/test_05_06.sql` | Prueba de permisos y auditoría | 235 | hojear |
@@ -159,9 +162,10 @@ Qué significa la columna "Lectura": **entero** (léelo completo), **hojear** (m
 |---|---|---|---|
 | `src/config.py` | Ajustes y claves desde `.env` | 90 | entero |
 | `src/db.py` | Conexión y errores | 67 | entero |
-| `src/repositorio.py` | Llamadas a procedimientos | 261 | entero |
-| `src/panel.py` | Reglas del panel y catálogo | 290 | entero |
-| `src/app.py` | Rutas web | 701 | hojear (partes citadas) |
+| `src/repositorio.py` | Llamadas a procedimientos | 270 | entero |
+| `src/panel.py` | Reglas del panel y catálogo | 476 | entero |
+| `src/reporte_pdf.py` | PDF de un reporte | 124 | entero |
+| `src/app.py` | Rutas web | 755 | hojear (partes citadas) |
 | `src/admin.py` | Administración por consola | 53 | hojear |
 | `src/registro.py` | Alta con rostro | 113 | hojear |
 | `src/biometria.py` | Archivos biométricos | 66 | hojear |
@@ -180,8 +184,8 @@ Qué significa la columna "Lectura": **entero** (léelo completo), **hojear** (m
 | `src/main.py` | Menú de consola | 196 | hojear |
 | `src/templates/base.html` | Marco común | 75 | entero |
 | `src/templates/_macros.html` | Tabla, etiqueta, botón | 38 | entero |
-| `src/templates/reportes.html` | Lista de reportes | 22 | entero |
-| `src/templates/reporte.html` | Un reporte | 67 | entero |
+| `src/templates/reportes.html` | Lista de reportes | 28 | entero |
+| `src/templates/reporte.html` | Un reporte | 76 | entero |
 | `src/templates/login.html` | Ingreso | 64 | hojear |
 | `src/templates/dashboard.html` | Inicio | 126 | hojear |
 | `src/templates/dashboard_docente.html` | Inicio docente | 34 | saltar |
@@ -190,12 +194,12 @@ Qué significa la columna "Lectura": **entero** (léelo completo), **hojear** (m
 | `src/templates/accesos.html` | Bitácora | 80 | saltar |
 | `src/templates/asistencia.html` | Secciones | 32 | saltar |
 | `src/templates/asistencia_seccion.html` | Sección | 85 | hojear |
-| `src/templates/asistencia_sesion.html` | Sesión | 34 | saltar |
+| `src/templates/asistencia_sesion.html` | Sesión | 37 | saltar |
 | `src/templates/incidencias.html` | Incidencias | 111 | saltar |
 | `src/templates/pases.html` | Pases | 74 | saltar |
 | `src/templates/restricciones.html` | Restricciones | 58 | saltar |
 | `src/templates/error.html` | Error | 28 | saltar |
-| `src/static/css/panel.css` | Estilos propios | 16 | saltar |
+| `src/static/css/panel.css` | Estilos propios | 19 | saltar |
 | `src/static/js/panel.js` | JavaScript propio | 21 | hojear |
 | `src/static/vendor/` | Código de terceros | no aplica | saltar |
 
@@ -204,14 +208,15 @@ Qué significa la columna "Lectura": **entero** (léelo completo), **hojear** (m
 | Archivo o carpeta | Para qué sirve | Líneas | Lectura |
 |---|---|---|---|
 | `tests/test_etapa6.py` | Pruebas del punto de acceso y datos | 581 | hojear |
-| `tests/test_panel.py` | Pruebas del panel web | 886 | hojear |
+| `tests/test_panel.py` | Pruebas del panel web | 900 | hojear |
 | `tests/test_reportes_basicos.py` | Pruebas de los 10 básicos | 196 | hojear |
+| `tests/test_reportes_pdf.py` | Pruebas del PDF y del catálogo | 254 | hojear |
 | `tests/utiles.py` | Ayudas de las pruebas | 34 | saltar |
 | `README.md` | Instalación y evaluación | 95 | entero |
-| `docs/RESUMEN.md` | Resumen con diagrama de tablas | 271 | entero |
-| `docs/REPORTES.md` | Catálogo de básicos con "cómo explicarlo" | 46 | entero |
-| `docs/AVANCE.md` | Decisiones por etapa | 383 | hojear |
-| `requirements.txt` | Librerías de Python | 7 | hojear |
+| `docs/RESUMEN.md` | Resumen con diagrama de tablas | 278 | entero |
+| `docs/REPORTES.md` | Catálogo de básicos con "cómo explicarlo" | 56 | entero |
+| `docs/AVANCE.md` | Decisiones por etapa | 406 | hojear |
+| `requirements.txt` | Librerías de Python | 8 | hojear |
 | `.env.example` | Modelo del archivo `.env` | 40 | hojear |
 | `.gitignore` | Qué no se sube a Git | 14 | hojear |
 | `docs/evidencia/` | Salidas reales de pruebas y capturas | no aplica | saltar (consultar si dudas) |
@@ -307,9 +312,9 @@ Abrir:
 
 - `sql/05_triggers.sql:15-22`: ideas clave.
 - `sql/05_triggers.sql:25-73`: trigger de personas.
-- `sql/10_permisos.sql:14-38`: principio de permisos.
-- `sql/10_permisos.sql:43-92`: revocar y otorgar.
-- `sql/10_permisos.sql:96-134`: reportes nuevos y administrador.
+- `sql/10_permisos.sql:15-40`: principio de permisos.
+- `sql/10_permisos.sql:45-96`: revocar y otorgar.
+- `sql/10_permisos.sql:100-138`: reportes nuevos y administrador.
 - `sql/test_05_06.sql:70-101`: pruebas del usuario del punto de acceso.
 
 Qué buscar: `:old` y `:new` (valor antes y después), `SESSION_USER` (quién inició sesión), `grant execute` (permiso para ejecutar).
@@ -349,12 +354,13 @@ Pregunta: ¿quién decide si se permite el ingreso, Python u Oracle? Señala la 
 
 Abrir:
 
-- `src/app.py:34-97`: configuración, CSRF (protección de formularios, ver glosario) y permisos.
-- `src/app.py:103-120`: una conexión por pedido.
-- `src/app.py:192-257`: acciones de formulario, ingreso y salida.
-- `src/app.py:599-650`: reportes.
-- `src/panel.py:19-31` y `src/panel.py:56-85`: permisos y claves del panel.
-- `src/panel.py:95-215`: catálogo de reportes y conversión de parámetros.
+- `src/app.py:35-98`: configuración, CSRF (protección de formularios, ver glosario) y permisos.
+- `src/app.py:104-121`: una conexión por pedido.
+- `src/app.py:193-258`: acciones de formulario, ingreso y salida.
+- `src/app.py:600-704`: reportes.
+- `src/panel.py:23-35` y `src/panel.py:60-89`: permisos y claves del panel.
+- `src/panel.py:122-376`: catálogo de reportes y conversión de parámetros.
+- `src/reporte_pdf.py:63-124`: cómo se arma el PDF.
 
 Qué buscar: `@app.route` (une una dirección con una función), `@requiere` (exige sesión y permiso).
 
@@ -365,8 +371,8 @@ Pregunta: ¿qué tendrías que cambiar en `panel.py` para que un reporte nuevo a
 Abrir:
 
 - `src/templates/base.html:12-60`: barra, menú, mensajes y hueco del contenido.
-- `src/templates/reportes.html:1-22`
-- `src/templates/reporte.html:1-67`
+- `src/templates/reportes.html:1-28`
+- `src/templates/reporte.html:1-76`
 - `src/templates/_macros.html:8-38`
 
 Qué buscar: `{% extends %}` (hereda el marco), `{% block %}` (hueco que se rellena), `{{ }}` (muestra un valor), `{% for %}` (repite).
@@ -402,7 +408,7 @@ Comando de ejemplo:
 | 15 | `src/punto_acceso.py:69-75` | Solo si está activa se verifica el rostro |
 | 16 | `src/punto_acceso.py:77` | Pide registrar el acceso |
 | 17 | `src/repositorio.py:66-74` | Prepara 3 salidas y llama a `p_registrar_acceso` |
-| 18 | `sql/10_permisos.sql:57` | El rol del punto tiene permiso para ejecutarlo |
+| 18 | `sql/10_permisos.sql:59` | El rol del punto tiene permiso para ejecutarlo |
 | 19 | `sql/03_procedimientos.sql:218-236` | Valida los datos de entrada |
 | 20 | `sql/03_procedimientos.sql:239-253` | El punto existe y está activo |
 | 21 | `sql/03_procedimientos.sql:256-274` | Lee umbrales, hora local y persona |
@@ -424,35 +430,39 @@ En el punto 1 no hay asistencia porque la zona es una puerta (línea 333 del pro
 
 | Paso | Archivo y líneas | Qué ocurre |
 |---|---|---|
-| 1 | `src/panel.py:51` y `src/templates/base.html:29-38` | El menú muestra "Reportes" |
-| 2 | `src/app.py:602-605` | La dirección `/reportes` responde |
-| 3 | `src/app.py:86-97` y `src/panel.py:56-57` | Exige sesión y permiso |
-| 4 | `src/panel.py:184-186` | Filtra los reportes del rol |
-| 5 | `src/templates/reportes.html:7-20` | Dibuja una tarjeta por reporte. El enlace está en la línea 16 |
-| 6 | `src/app.py:619-626` | `/reportes/asistencia-seccion`: la clave debe estar en el catálogo (404) y el rol permitido (403) |
-| 7 | `src/panel.py:96-104` | Definición: procedimiento, roles y parámetro `id_seccion` |
-| 8 | `src/app.py:628-648` | La primera vez no ejecuta. Solo pide la lista de secciones |
-| 9 | `src/templates/reporte.html:12-47` | Muestra el formulario con la lista |
-| 10 | `src/templates/reporte.html:14` | Al pulsar Ejecutar se envía `ejecutar=1`. Es un envío GET (los datos van en la dirección), por eso no usa token CSRF (`src/app.py:67`) |
-| 11 | `src/app.py:635-636` y `src/panel.py:195-205` | Convierte el texto en número y lo valida |
-| 12 | `src/app.py:637` y `src/app.py:119-120` | Llama a `consultar` |
-| 13 | `src/app.py:103-106` y `src/db.py:47-67` | Conecta con el usuario Oracle del rol |
+| 1 | `src/panel.py:55` y `src/templates/base.html:29-38` | El menú muestra "Reportes" |
+| 2 | `src/app.py:603-606` | La dirección `/reportes` responde |
+| 3 | `src/app.py:87-98` y `src/panel.py:60-61` | Exige sesión y permiso |
+| 4 | `src/panel.py:330-339` | Filtra los reportes del rol y los agrupa en 4 categorías |
+| 5 | `src/templates/reportes.html:6-27` | Dibuja una tarjeta por reporte. El enlace está en la línea 19 |
+| 6 | `src/app.py:652-655` y `src/app.py:620-627` | `/reportes/asistencia-seccion`: la clave debe estar en el catálogo (404) y el rol permitido (403) |
+| 7 | `src/panel.py:226-235` | La entrada del catálogo: categoría, procedimiento, roles y parámetro `id_seccion` |
+| 8 | `src/app.py:656-659` | La primera vez no ejecuta. Solo muestra el formulario |
+| 9 | `src/app.py:674-678` y `src/templates/reporte.html:13-49` | Pide la lista de secciones y dibuja el formulario |
+| 10 | `src/templates/reporte.html:15` | Al pulsar Ejecutar se envía `ejecutar=1`. Es un envío GET (los datos van en la dirección), por eso no usa token CSRF (`src/app.py:68`) |
+| 11 | `src/app.py:660-661` y `src/app.py:630-637` | Convierte cada texto en el tipo correcto y lo valida (`src/panel.py:352-362`) |
+| 12 | `src/app.py:638` y `src/app.py:120-121` | Llama a `consultar` con el nombre que sale del catálogo |
+| 13 | `src/app.py:104-107` y `src/db.py:47-67` | Conecta con el usuario Oracle del rol |
 | 14 | `src/repositorio.py:104-109` | Revisa el nombre y llama al procedimiento con un cursor vacío |
-| 15 | `sql/10_permisos.sql:86` | El docente tiene permiso (el administrador lo recibe en las líneas 126-134) |
+| 15 | `sql/10_permisos.sql:89` | El docente tiene permiso (el administrador lo recibe en las líneas 128-138) |
 | 16 | `sql/04_reportes.sql:37-43` | Oracle valida la sección |
 | 17 | `sql/04_reportes.sql:45-69` | Abre el cursor con la consulta |
 | 18 | `src/repositorio.py:95-97` y `src/repositorio.py:110-112` | Convierte las filas en diccionarios y cierra el cursor |
-| 19 | `src/app.py:638-641` | Si hubo error, guarda el mensaje |
-| 20 | `src/app.py:645-649` | Entrega las filas a la plantilla |
-| 21 | `src/templates/reporte.html:1-2` | Usa el marco `base.html` y la macro `tabla` |
-| 22 | `src/templates/reporte.html:54-65` | Muestra la cantidad de filas y la tabla (línea 63) |
-| 23 | `src/templates/_macros.html:8-30` | Arma la tabla con las columnas del cursor |
-| 24 | `src/app.py:42-44`, `src/panel.py:221-231` y `src/panel.py:288-290` | Dan formato a valores y encabezados |
-| 25 | `src/app.py:109-116` | Cierra la conexión |
+| 19 | `src/app.py:639-642` | Si hubo error, devuelve el mensaje |
+| 20 | `src/app.py:665-673` | Arma las direcciones del PDF, de su descarga y del CSV |
+| 21 | `src/templates/reporte.html:55-66` | Muestra los botones y un `iframe` (ventana dentro de la página) con el PDF |
+| 22 | `src/app.py:681-690` | El navegador pide el PDF: otra vez valida el permiso y ejecuta el reporte |
+| 23 | `src/app.py:691-698` | Entrega título, columnas, filas, parámetros y hora local (`p_obtener_hora_local`) |
+| 24 | `src/reporte_pdf.py:63-124` | Arma el PDF en memoria con número de página |
+| 25 | `src/app.py:699-703` | `inline` lo muestra dentro de la página; `attachment` lo descarga |
+| 26 | `src/templates/reporte.html:69-74` | Debajo queda la misma información como tabla plegable |
+| 27 | `src/app.py:110-117` | Cierra la conexión al terminar cada pedido |
 
-Descarga CSV (archivo de texto que abre una hoja de cálculo): el botón está en `src/templates/reporte.html:59`. Entra por la misma ruta, pasa por `src/app.py:642-643` y arma el archivo en `src/app.py:608-616`.
+Descarga CSV (archivo de texto que abre una hoja de cálculo): el botón está en `src/templates/reporte.html:62`. Entra por la ruta del paso 6, pasa por `src/app.py:662-663` y arma el archivo en `src/app.py:609-617`.
 
-PDF: **no existe todavía** en el repositorio. No hay librería de PDF en `requirements.txt` ni ruta que lo genere.
+Protecciones del PDF: el texto de la base se escapa antes de dibujarlo (`src/reporte_pdf.py:39-40` y `src/reporte_pdf.py:92`), para que un dato no se interprete como código.
+
+Para agregar un reporte basta una entrada en el catálogo (`src/panel.py:113-121` explica los campos) y su permiso en `sql/10_permisos.sql`.
 
 ## 5. Cómo leer un procedimiento PL/SQL
 
@@ -465,7 +475,7 @@ Todo procedimiento tiene hasta cuatro partes:
 | Cuerpo | `begin` | Las instrucciones |
 | Excepciones | `exception` | Qué hacer si algo falla |
 
-La palabra `declare` aparece solo en bloques sin nombre, por ejemplo en `sql/10_permisos.sql:96`.
+La palabra `declare` aparece solo en bloques sin nombre, por ejemplo en `sql/10_permisos.sql:100`.
 
 Ejemplo real: `p_cancelar_sesion`, en `sql/03_procedimientos.sql:586-627`.
 
@@ -624,7 +634,7 @@ Importante: no quites el `rollback`. SQL*Plus confirma los cambios pendientes al
 
 1. Comprueba que el archivo no tenga cambios tuyos sin guardar en Git: `git status --short src/templates/reportes.html` no debe imprimir nada.
 2. En `src/templates/reportes.html:4` cambia `Reportes</h1>` por `Reportes del campus</h1>`.
-3. Si el panel estaba abierto, detenlo con Ctrl+C. Con `debug=False` (`src/app.py:701`) las plantillas no se recargan solas.
+3. Si el panel estaba abierto, detenlo con Ctrl+C. Con `debug=False` (`src/app.py:755`) las plantillas no se recargan solas.
 4. Arranca el panel: `./venv/bin/python src/app.py`
 5. Abre `http://127.0.0.1:5000`, entra como Administrador (la clave está en tu `.env`) y pulsa Reportes.
 
@@ -698,6 +708,6 @@ Hazlo también el día de la presentación: los datos de prueba son relativos a 
 7. Los reportes son procedimientos que devuelven un REF CURSOR, y Python convierte sus filas en una tabla.
 8. Los triggers de auditoría registran quién cambió personas y restricciones, dentro de la misma transacción.
 9. Los errores propios usan códigos de -20001 a -20099, hacen `rollback` donde se modifican datos y llegan a la pantalla como mensajes.
-10. Hoy el panel descarga CSV; los PDF y los reportes completos y de control todavía no están hechos.
+10. Cada reporte se muestra como PDF generado en memoria, incrustado en el panel y con botón de descarga; los completos y de control todavía no están hechos.
 
 Actualiza la frase 10 cuando se construyan esas etapas.

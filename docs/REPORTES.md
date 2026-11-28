@@ -9,7 +9,7 @@ Requisito del profesor: 35 reportes, cada uno mostrado en un PDF incrustado en l
 | Completos | 10 | programas PL/SQL (procedimientos y funciones) con los controles vistos en clase | `sql/08_reportes_completos.sql` |
 | De control | 5 | creados a partir de disparadores, con tablas de control, vistas y temporales | `sql/09_control.sql` |
 
-Estado: **Etapa 1 (basicos) completada.** Los demas grupos se documentan al terminar cada etapa.
+Estado: **10 basicos y 8 especificos disponibles en el panel como PDF.** Faltan 2 especificos, los 10 completos y los 5 de control.
 
 ## Supuestos
 
@@ -17,8 +17,17 @@ Estado: **Etapa 1 (basicos) completada.** Los demas grupos se documentan al term
 2. **Tablas temporales (reportes de control).** Los triggers escriben en tablas de control permanentes (`ctl_*`), porque una tabla temporal global solo guarda datos dentro de la sesion que los escribio y el panel usa otra sesion. El reporte puede procesar con una tabla temporal global (`ON COMMIT DELETE ROWS`) y una vista. Consecuencia: esos `r_ctl_*` **no hacen `commit`**; el cursor debe leerse antes de cualquier `commit` o cierre de conexion.
 3. **Permisos.** `grant execute` sobre un paquete es todo o nada, asi que cada reporte completo es un `r_*` suelto que llama a `pkg_reportes`; el paquete no se otorga a ningun rol.
 4. **Orden de scripts.** Se cargan en orden numerico: `00` a `05`, `07`, `08`, `09` y **`10_permisos.sql` al final**, porque otorga los permisos de todos los reportes. `10` es re-ejecutable y avisa si un objeto aun no existe.
-5. **Reportes que no cuentan** (siguen existiendo para el panel): `r_accesos_bitacora`, `r_asistencia_sesion` y los catalogos (`r_escuelas`, `r_zonas`, `r_secciones`, `r_sesiones`, `r_restricciones`, `r_resumen_hoy`).
+5. **Reportes que no cuentan** (siguen existiendo para el panel): `r_accesos_bitacora`, `r_asistencia_sesion` (tambien en PDF, desde la pantalla de una sesion) y los catalogos (`r_escuelas`, `r_zonas`, `r_secciones`, `r_sesiones`, `r_restricciones`, `r_resumen_hoy`).
 6. **Horas.** Se guardan en hora del servidor (UTC); los reportes interpretan las fechas como dias de la hora local (`ZONA_HORARIA`) y muestran horas locales (`f_desfase`).
+
+## Reportes en el panel (PDF)
+
+- **Donde:** menu Reportes. Se agrupan en Basicos, Especificos, Completos y De control; cada rol ve solo los suyos.
+- **Uso:** elegir el reporte, completar sus parametros y Ejecutar. El PDF aparece incrustado en la pagina, con botones **Descargar PDF** y **Descargar CSV**; debajo queda la tabla plegable.
+- **Contenido del PDF:** titulo, fecha y hora local (`p_obtener_hora_local`), usuario, procedimiento, parametros usados, tabla y numero de pagina. Se genera en memoria (`src/reporte_pdf.py`, reportlab).
+- **Limites:** 1000 filas y 400 caracteres por celda en el PDF (el CSV trae todo). La pagina y el PDF ejecutan el reporte cada uno, asi que en datos que cambian al instante podrian diferir.
+- **Seguridad:** el nombre del procedimiento sale del catalogo (lista blanca); los parametros se validan por tipo; el texto de la base se escapa; los formularios de consulta usan GET (no modifican nada) y los POST del panel mantienen el token CSRF. Ademas Oracle niega la ejecucion al rol sin permiso.
+- **Agregar un reporte:** una entrada en `REPORTES` de `src/panel.py` (parametros en el orden del procedimiento) y su `grant` en `sql/10_permisos.sql`. Si tiene parametros obligatorios, un ejemplo en `EJEMPLOS` de `tests/test_reportes_pdf.py`.
 
 ## Basicos (Etapa 1)
 
@@ -44,3 +53,4 @@ Notas:
 ### Pruebas y evidencia
 - `sql/test_07.sql` (salida en `docs/evidencia/test_07.txt`): ejecuta los 10 reportes con y sin filtros, 10 errores controlados y los permisos por rol (`PLS-00201` = el rol no tiene `EXECUTE`).
 - `tests/test_reportes_basicos.py` (13 pruebas, `docs/evidencia/reportes_basicos_python.txt`): cada reporte via `repositorio.py` con cada rol, columnas esperadas, totales contrastados con otros procedimientos, errores y permisos.
+- `tests/test_reportes_pdf.py` (21 pruebas, salida en `docs/evidencia/tanda1.txt`): el PDF empieza con `%PDF`, estado 200, permisos de cada reporte por rol (en el panel y en Oracle), parametros invalidos, escape de datos y paginas.

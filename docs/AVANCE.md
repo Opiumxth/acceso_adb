@@ -381,3 +381,26 @@ Entrar con el rol y la clave `PANEL_PASSWORD_<ROL>` de `.env` (`.env.example` ex
 ### Lo que NO se probó
 
 - El panel en tu navegador (solo se probó con el cliente de pruebas de Flask y capturas de Firefox sin interfaz) y la cámara real. Para la cámara: `./venv/bin/python src/main.py`, opción 2.3 para registrar tu rostro con un código existente y opción 1 para probar el acceso con el QR guardado en `datos/qrcodes/`.
+
+---
+
+## Modulo de reportes - PDF en el panel (completado)
+
+### Qué se hizo
+
+- `src/panel.py`: catálogo de reportes agrupado en 4 categorías, con los 10 básicos y los 8 específicos. Tipos de parámetro: sección, zona, sesión, número, código, fecha y opción.
+- `src/reporte_pdf.py` (nuevo, reportlab): PDF en memoria con título, hora local, parámetros, tabla y número de página.
+- `src/app.py`: ruta `/reportes/<clave>/pdf` (incrustado o descarga). La página del reporte muestra el PDF en un `iframe`; el CSV se mantiene.
+- `p_obtener_hora_local` (en `03_procedimientos.sql`, otorgado a administrador, vigilante y docente): el docente no tenía forma de pedir la hora del campus.
+
+### Decisiones
+
+1. Los formularios de reporte siguen usando GET: solo consultan, y así el `iframe` puede pedir el PDF. CSRF sigue protegiendo todos los POST.
+2. `r_asistencia_sesion` no es uno de los 35: no aparece en el índice y se abre con "Ver en PDF" desde la pantalla de la sesión.
+3. Los enlaces de la página se arman solo con los parámetros del catálogo (antes, un parámetro `clave` en la dirección producía un error 500).
+
+### Pruebas
+
+- Suite completa: 147 pruebas OK (`docs/evidencia/tanda1.txt`).
+- PDF incrustado comprobado en Firefox sin interfaz (`docs/evidencia/panel/6_reporte_pdf_incrustado.png`). No se probó en otros navegadores.
+

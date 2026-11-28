@@ -2,11 +2,14 @@
 {% block titulo %}Reportes{% endblock %}
 {% block contenido %}
 <h1 class="mt-4">Reportes</h1>
-<ol class="breadcrumb mb-4"><li class="breadcrumb-item active">Cada reporte ejecuta un procedimiento r_* de Oracle (REF CURSOR) con el usuario de su rol</li></ol>
-<div class="row">
-    {% for clave, r in reportes %}
-    <div class="col-xl-4 col-md-6">
-        <div class="card mb-4 h-100">
+<ol class="breadcrumb mb-4"><li class="breadcrumb-item active">Cada reporte ejecuta un procedimiento r_* de Oracle (REF CURSOR) con el usuario de su rol y se muestra en PDF</li></ol>
+{% for id, titulo, descripcion, lista in categorias %}
+<h2 class="h4 mt-2" id="{{ id }}">{{ titulo }} <span class="badge bg-secondary">{{ lista|length }}</span></h2>
+<p class="text-muted small">{{ descripcion }}</p>
+<div class="row mb-3">
+    {% for clave, r in lista %}
+    <div class="col-xl-4 col-md-6 mb-4">
+        <div class="card h-100">
             <div class="card-body">
                 <h5 class="card-title">{{ r.titulo }}</h5>
                 <p class="card-text small text-muted">{{ r.descripcion }}</p>
@@ -17,6 +20,9 @@
             </div>
         </div>
     </div>
+    {% else %}
+    <div class="col-12"><p class="fst-italic text-muted">No hay reportes de esta categoría para su rol.</p></div>
     {% endfor %}
 </div>
+{% endfor %}
 {% endblock %}

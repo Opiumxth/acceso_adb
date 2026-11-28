@@ -174,6 +174,15 @@ def obtener_desfase(conn):
 
 
 @_traduce
+def obtener_hora_local(conn):
+    """p_obtener_hora_local: fecha y hora actuales del campus segun Oracle."""
+    with conn.cursor() as cur:
+        fecha_hora = cur.var(oracledb.DB_TYPE_DATE)
+        cur.callproc("p_obtener_hora_local", [fecha_hora])
+        return fecha_hora.getvalue()
+
+
+@_traduce
 def crear_sesion(conn, id_seccion, hora_inicio, hora_fin):
     """p_crear_sesion: programa una sesion (horas en hora del servidor). Devuelve id_sesion."""
     with conn.cursor() as cur:

@@ -25,7 +25,10 @@
 </div>
 
 <div class="card mb-4">
-    <div class="card-header"><i class="fas fa-user-check me-1"></i> Asistencia de cada inscrito</div>
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-user-check me-1"></i> Asistencia de cada inscrito</span>
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('reporte', clave='asistencia-sesion', ejecutar=1, id_sesion=sesion.id_sesion) }}"><i class="fas fa-file-pdf"></i> Ver en PDF</a>
+    </div>
     <div class="card-body">
         {{ tabla(detalle, ['codigo', 'nombre', 'asistencia', 'hora_registro', 'id_acceso', 'estado_inscripcion'],
                  badges=('asistencia', 'estado_inscripcion')) }}

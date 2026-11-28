@@ -1259,6 +1259,23 @@ exception
 end p_buscar_personas;
 /
 
+-- p_obtener_hora_local: fecha y hora actuales del campus. La imprimen los PDF
+-- de los reportes; sirve a clientes que no pueden leer la tabla parametros.
+create or replace procedure p_obtener_hora_local (
+    o_fecha_hora out date
+) is
+begin
+    o_fecha_hora := sysdate - f_desfase;
+exception
+    when others then
+        o_fecha_hora := null;
+        if sqlcode between -20999 and -20000 then
+            raise;
+        end if;
+        raise_application_error(-20099, 'p_obtener_hora_local: ' || sqlerrm);
+end p_obtener_hora_local;
+/
+
 -- Verificacion de compilacion (no debe listar errores)
 prompt
 prompt === Errores de compilacion (debe salir vacio) ===

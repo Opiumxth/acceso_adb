@@ -29,6 +29,7 @@ from flask import (Flask, Response, abort, flash, g, redirect, render_template,
 
 import db            # carga .env (config) antes de leer las variables del panel
 import panel
+import reporte_pdf
 import repositorio
 
 app = Flask(__name__)
@@ -43,8 +44,8 @@ app.jinja_env.filters["valor"] = panel.valor
 app.jinja_env.filters["insignia"] = panel.clase_insignia
 app.jinja_env.filters["columna"] = panel.etiqueta_columna
 
-TIPOS_PERSONA = ("estudiante", "docente", "visitante", "vigilante", "administrativo")
-ESTADOS_PERSONA = ("activo", "inactivo", "suspendido")
+TIPOS_PERSONA = panel.TIPOS_PERSONA
+ESTADOS_PERSONA = panel.ESTADOS_PERSONA
 _CODIGO = re.compile(r"^\d{8}$")
 
 
@@ -602,7 +603,7 @@ def restriccion_levantar(id_restriccion):
 @app.route("/reportes")
 @requiere("reportes")
 def reportes():
-    return render_template("reportes.html", reportes=panel.reportes_para(session["rol"]))
+    return render_template("reportes.html", categorias=panel.reportes_por_categoria(session["rol"]))
 
 
 def _respuesta_csv(filas, nombre):
@@ -612,41 +613,94 @@ def _respuesta_csv(filas, nombre):
         escritor.writerow(filas[0].keys())
         for fila in filas:
             escritor.writerow([panel.celda_csv(v) for v in fila.values()])
-    return Response("﻿" + salida.getvalue(), mimetype="text/csv",
+    return Response("\ufeff" + salida.getvalue(), mimetype="text/csv",
                     headers={"Content-Disposition": f'attachment; filename="{nombre}.csv"'})
 
 
-@app.route("/reportes/<clave>")
-@requiere("reportes")
-def reporte(clave):
+def _reporte_autorizado(clave):
+    """Definicion del catalogo (lista blanca): 404 si no existe, 403 si el rol no puede."""
     definicion = panel.REPORTES.get(clave)
     if definicion is None:
         abort(404)
     if session["rol"] not in definicion["roles"]:
         abort(403)
+    return definicion
 
-    parametros = definicion["parametros"]
-    tipos = {p["tipo"] for p in parametros}
-    valores = {p["nombre"]: request.args.get(p["nombre"], "") for p in parametros}
-    ejecutar = "ejecutar" in request.args or not parametros
 
+def _ejecutar_reporte(definicion):
+    """(valores, filas, error) a partir de los parametros de la direccion.
+
+    El nombre del procedimiento sale del catalogo, nunca del texto del usuario.
+    """
+    valores = {p["nombre"]: request.args.get(p["nombre"], "") for p in definicion["parametros"]}
+    try:
+        argumentos = [panel.convertir_parametro(p, valores[p["nombre"]]) for p in definicion["parametros"]]
+        return valores, consultar(definicion["procedimiento"], *argumentos), None
+    except ValueError as exc:
+        return valores, None, str(exc)
+    except db.ErrorAplicacion as exc:
+        return valores, None, exc.mensaje
+
+
+def _listas(definicion):
+    """Secciones y zonas, solo si algun parametro del reporte las necesita."""
+    tipos = {p["tipo"] for p in definicion["parametros"]}
+    return (consultar("r_secciones") if "seccion" in tipos else [],
+            consultar("r_zonas") if "zona" in tipos else [])
+
+
+@app.route("/reportes/<clave>")
+@requiere("reportes")
+def reporte(clave):
+    definicion = _reporte_autorizado(clave)
+    ejecutar = "ejecutar" in request.args or not definicion["parametros"]
+
+    valores = {p["nombre"]: request.args.get(p["nombre"], "") for p in definicion["parametros"]}
     filas, error = None, None
     if ejecutar:
-        try:
-            argumentos = [panel.convertir_parametro(p, valores[p["nombre"]]) for p in parametros]
-            filas = consultar(definicion["procedimiento"], *argumentos)
-        except ValueError as exc:
-            error = str(exc)
-        except db.ErrorAplicacion as exc:
-            error = exc.mensaje
+        valores, filas, error = _ejecutar_reporte(definicion)
     if filas is not None and request.args.get("formato") == "csv":
         return _respuesta_csv(filas, clave)
 
+    enlaces = {}
+    if filas is not None:
+        # solo los parametros del catalogo pasan a los enlaces del PDF y del CSV
+        usados = {nombre: texto for nombre, texto in valores.items() if texto.strip()}
+        enlaces = {
+            "ver": url_for("reporte_en_pdf", clave=clave, **usados),
+            "descargar": url_for("reporte_en_pdf", clave=clave, descargar=1, **usados),
+            "csv": url_for("reporte", clave=clave, ejecutar=1, formato="csv", **usados),
+        }
+    secciones, zonas = _listas(definicion)
     return render_template(
-        "reporte.html", clave=clave, reporte=definicion, valores=valores, filas=filas, error=error,
-        ejecutado=ejecutar,
-        secciones=consultar("r_secciones") if "seccion" in tipos else [],
-        zonas=consultar("r_zonas") if "zona" in tipos else [])
+        "reporte.html", reporte=definicion, valores=valores, filas=filas, error=error,
+        enlaces=enlaces, categoria=panel.titulo_categoria(definicion["categoria"]),
+        texto_vacio=panel.texto_vacio, secciones=secciones, zonas=zonas)
+
+
+@app.route("/reportes/<clave>/pdf")
+@requiere("reportes")
+def reporte_en_pdf(clave):
+    """El reporte como PDF: incrustado (inline) o descargado (?descargar=1)."""
+    definicion = _reporte_autorizado(clave)
+    valores, filas, error = _ejecutar_reporte(definicion)
+    if error:
+        abort(400, description=error)
+    columnas = list(filas[0].keys()) if filas else []
+    secciones, zonas = _listas(definicion)
+    pdf = reporte_pdf.generar_pdf(
+        titulo=definicion["titulo"],
+        cabeceras=[panel.etiqueta_columna(c) for c in columnas],
+        filas=[[panel.valor(fila[c]) for c in columnas] for fila in filas],
+        parametros=panel.describir_parametros(definicion, valores, secciones, zonas),
+        generado=repositorio.obtener_hora_local(conexion()),
+        usuario=panel.ROLES[session["rol"]],
+        procedimiento=definicion["procedimiento"])
+    disposicion = "attachment" if request.args.get("descargar") else "inline"
+    return Response(pdf, mimetype="application/pdf", headers={
+        "Content-Disposition": f'{disposicion}; filename="{clave}.pdf"',
+        "Cache-Control": "no-store",       # contiene datos personales
+    })
 
 
 # ---------------------------------------------------------------------

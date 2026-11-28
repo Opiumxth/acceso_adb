@@ -197,7 +197,9 @@ Los umbrales se leen de la tabla `parametros`; no están escritos en el código.
 
 **Hora local:** las marcas de tiempo se guardan en hora del servidor (UTC en el contenedor). Los reportes interpretan las fechas como días de la hora local y muestran las horas en `America/Lima` (parámetro `ZONA_HORARIA`, funciones `f_desfase` y `f_hoy_local`).
 
-Total en la base: 18 procedimientos `p_*`, 16 `r_*`, 4 funciones y 2 triggers, todos válidos.
+Además hay 10 reportes básicos de una sola tabla (`07_reportes_basicos.sql`, catálogo en `REPORTES.md`) y `p_obtener_hora_local`, que entrega la hora impresa en los PDF.
+
+Total en la base: 19 procedimientos `p_*`, 26 `r_*`, 4 funciones y 2 triggers, todos válidos.
 
 ## 4. Roles, permisos y tablespaces
 
@@ -206,8 +208,8 @@ Los roles **solo tienen `EXECUTE` sobre procedimientos; ninguno tiene privilegio
 | Usuario | Rol | Puede ejecutar |
 |---|---|---|
 | `u_punto` | `rol_punto_control` | `p_verificar_persona`, `p_registrar_acceso`, `p_obtener_parametro` |
-| `u_vigilante` | `rol_vigilante` | Lo anterior, pases, restricciones, incidencias, `p_buscar_personas`, reportes de seguridad y consultas del panel (resumen del día, bitácora, zonas, restricciones vigentes) |
-| `u_docente` | `rol_docente` | Reportes de asistencia y la lista de secciones y sesiones |
+| `u_vigilante` | `rol_vigilante` | Lo anterior, pases, restricciones, incidencias, `p_buscar_personas`, reportes de seguridad y consultas del panel (resumen del día, bitácora, zonas, restricciones vigentes, hora local) |
+| `u_docente` | `rol_docente` | Reportes de asistencia, la lista de secciones y sesiones y la hora local |
 | `u_admin` | `rol_admin` | Todos los procedimientos y funciones |
 
 En `test_05_06.sql` aparecen dos errores a propósito: `ORA-00942` (7 veces) significa que el rol no tiene privilegios sobre las tablas, y `PLS-00201` (11 veces) que el rol no tiene `EXECUTE` sobre ese procedimiento. Ambos demuestran que los permisos funcionan.
@@ -234,13 +236,16 @@ Salida real de cada ejecución en `docs/evidencia/` (detalle por etapa en `docs/
 | `permisos.txt` | `u_punto` no puede hacer `SELECT` sobre `accesos` (`ORA-00942`) pero sí ejecutar `p_registrar_acceso`; matriz por rol; bitácora de auditoría (16 filas) |
 | `etapa6_python.txt` | 49 pruebas de Python (QR y rostro con cámara simulada, flujo del punto de acceso, alta de personas), el modo `--simular`, el menú de consola y el error de cámara |
 | `etapa7_panel.txt` | 64 pruebas del panel (login, CSRF, permisos por rol y flujos completos), suite completa de 113 pruebas y matriz de pantallas por rol |
+| `tanda0.txt`, `tanda1.txt` | Reconstrucción desde cero y suite completa tras renombrar el script de permisos y tras agregar los PDF |
+| `panel/5_*.png`, `panel/6_*.png` | Índice de reportes por categorías y un PDF incrustado, capturados en Firefox |
 | `panel/*.png` | Capturas del panel: dashboard, bitácora, asistencia y pases |
 
 ## 6. Punto de acceso y panel web
 
 - **Punto de acceso** (`src/punto_acceso.py`, usuario `u_punto`): lee el QR, llama a `p_verificar_persona`, compara el rostro con OpenCV (LBPH; el umbral sale de `parametros`) y llama a `p_registrar_acceso`. La decisión la toma Oracle; el programa solo informa. Incluye modo `--simular` para probar sin cámara.
-- **Panel web** (`src/app.py`, Flask + plantilla SB Admin): login por rol; cada rol usa su usuario de Oracle y solo ve sus pantallas. Dashboard, personas, bitácora de accesos con filtros, asistencia (programar, cancelar y cerrar sesiones), incidencias, pases, restricciones y reportes con descarga CSV.
-- **Pruebas**: 113 automáticas (Oracle real y cámara simulada), todas OK.
+- **Panel web** (`src/app.py`, Flask + plantilla SB Admin): login por rol; cada rol usa su usuario de Oracle y solo ve sus pantallas. Dashboard, personas, bitácora de accesos con filtros, asistencia (programar, cancelar y cerrar sesiones), incidencias, pases, restricciones y reportes.
+- **Reportes**: agrupados en cuatro categorías; cada uno se genera como PDF en memoria (reportlab), se muestra incrustado en la página y se puede descargar en PDF o CSV.
+- **Pruebas**: 147 automáticas (Oracle real y cámara simulada), todas OK.
 
 ## 7. Cómo reproducir
 
@@ -267,6 +272,7 @@ cp .env.example .env                     # completar las claves
 - La auditoría cubre `personas` y `restricciones`, no pases ni incidencias.
 - Las sesiones se programan y cancelan desde el panel, pero no hay procedimientos para crear secciones ni inscripciones (se cargan por script).
 - El rostro no se registra desde la web: se hace en el punto de acceso (opción 2.3 del menú de consola).
-- La cámara real y el panel en un navegador de escritorio no se probaron: se verificaron con cámara simulada, el cliente de pruebas de Flask y capturas de Firefox sin interfaz.
+- La cámara real y el panel en un navegador de escritorio no se probaron: se verificaron con cámara simulada, el cliente de pruebas de Flask y capturas de Firefox sin interfaz (incluida la del PDF incrustado).
+- El PDF muestra como máximo 1000 filas y recorta las celdas de más de 400 caracteres; el CSV trae todo.
 - Los rostros y modelos LBPH siguen en disco (`datos/`, fuera del repositorio), no en la base.
 - Las claves de los usuarios de la base están en `00_admin.sql` por ser un proyecto de curso.

@@ -13,7 +13,7 @@ whenever sqlerror continue
 -- Ejecutar como ACCESO_OWNER despues de 01 a 05 (necesita f_desfase):
 --   docker cp sql/07_reportes_basicos.sql oracle-xe:/tmp/07_reportes_basicos.sql
 --   docker exec -i oracle-xe sqlplus -s 'acceso_owner/"Owner#2026"@XEPDB1' @/tmp/07_reportes_basicos.sql
--- Despues hay que volver a ejecutar 06_permisos.sql para otorgarlos.
+-- Despues hay que volver a ejecutar 10_permisos.sql para otorgarlos.
 --
 -- Errores: -20001 entrada invalida, -20002 registro inexistente,
 -- -20099 error inesperado. Las fechas desde/hasta son dias de la hora local

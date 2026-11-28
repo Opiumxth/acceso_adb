@@ -247,7 +247,8 @@ Salida real de cada ejecución en `docs/evidencia/` (detalle por etapa en `docs/
 ```
 # Base de datos (contenedor oracle-xe encendido)
 00_admin.sql (SYSTEM) -> 01_esquema.sql -> 02_datos.sql -> 03_procedimientos.sql
--> 04_reportes.sql -> 05_triggers.sql -> 06_permisos.sql   (los seis últimos como acceso_owner)
+-> 04_reportes.sql -> 05_triggers.sql -> 07_reportes_basicos.sql -> 10_permisos.sql
+(todos menos 00 como acceso_owner)
 Pruebas SQL: test_03.sql, test_04.sql, test_05_06.sql      Reinicio: 99_reset.sql
 
 # Aplicación

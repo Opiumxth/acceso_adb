@@ -11,8 +11,9 @@ whenever sqlerror exit failure rollback
 --
 -- No borra procedimientos ni los permisos EXECUTE de los roles. Los triggers
 -- se eliminan junto con sus tablas: despues de recargar 01 y 02 hay que
--- volver a ejecutar 05_triggers.sql (03, 04 y 06 usan create or replace o
--- revocan y otorgan de nuevo, y se pueden repetir sin problema).
+-- volver a ejecutar 05_triggers.sql (03, 04 y 07 usan create or replace y
+-- 10 revoca y otorga de nuevo: se pueden repetir sin problema).
+-- Orden de recarga: 01, 02, 03, 04, 05, 07 y al final 10.
 -- =====================================================================
 begin
     for t in (select table_name

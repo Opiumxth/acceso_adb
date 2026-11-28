@@ -7,7 +7,7 @@ set feedback off
 whenever sqlerror continue
 
 -- =====================================================================
--- test_05_06.sql - Prueba de permisos por rol (06) y de auditoria (05)
+-- test_05_06.sql - Prueba de permisos por rol (10) y de auditoria (05)
 --
 -- Abre una sesion por cada usuario de aplicacion (las claves son las de
 -- 00_admin.sql) y comprueba que:

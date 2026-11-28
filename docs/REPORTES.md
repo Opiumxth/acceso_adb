@@ -16,7 +16,7 @@ Estado: **Etapa 1 (basicos) completada.** Los demas grupos se documentan al term
 1. **"Controles vistos"** = cursores explicitos, `LOOP`/`WHILE`/`FOR`, `IF`/`CASE`, excepciones, funciones, procedimientos, colecciones con `BULK COLLECT` y un paquete.
 2. **Tablas temporales (reportes de control).** Los triggers escriben en tablas de control permanentes (`ctl_*`), porque una tabla temporal global solo guarda datos dentro de la sesion que los escribio y el panel usa otra sesion. El reporte puede procesar con una tabla temporal global (`ON COMMIT DELETE ROWS`) y una vista. Consecuencia: esos `r_ctl_*` **no hacen `commit`**; el cursor debe leerse antes de cualquier `commit` o cierre de conexion.
 3. **Permisos.** `grant execute` sobre un paquete es todo o nada, asi que cada reporte completo es un `r_*` suelto que llama a `pkg_reportes`; el paquete no se otorga a ningun rol.
-4. **Orden de scripts.** Como los permisos de 07 a 09 se otorgan en `06_permisos.sql`, el orden de carga es `01` a `05`, `07`, `08`, `09` y **`06` al final**. `06` es re-ejecutable y avisa si un objeto aun no existe.
+4. **Orden de scripts.** Se cargan en orden numerico: `00` a `05`, `07`, `08`, `09` y **`10_permisos.sql` al final**, porque otorga los permisos de todos los reportes. `10` es re-ejecutable y avisa si un objeto aun no existe.
 5. **Reportes que no cuentan** (siguen existiendo para el panel): `r_accesos_bitacora`, `r_asistencia_sesion` y los catalogos (`r_escuelas`, `r_zonas`, `r_secciones`, `r_sesiones`, `r_restricciones`, `r_resumen_hoy`).
 6. **Horas.** Se guardan en hora del servidor (UTC); los reportes interpretan las fechas como dias de la hora local (`ZONA_HORARIA`) y muestran horas locales (`f_desfase`).
 

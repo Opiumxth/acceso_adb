@@ -52,8 +52,8 @@ flowchart LR
         A04["04_reportes<br/>reportes r_*"]
         A05["05_triggers<br/>auditoría"]
         A07["07_reportes_basicos<br/>10 reportes"]
-        A06["06_permisos<br/>quién ejecuta qué (al final)"]
-        A00 --> A01 --> A02 --> A03 --> A04 --> A05 --> A07 --> A06
+        A10["10_permisos<br/>quién ejecuta qué (al final)"]
+        A00 --> A01 --> A02 --> A03 --> A04 --> A05 --> A07 --> A10
     end
 
     T --> APP
@@ -126,10 +126,10 @@ flowchart LR
 | 5 | `sql/04_reportes.sql` | 16 reportes y consultas (`r_*`) |
 | 6 | `sql/05_triggers.sql` | Auditoría automática de personas y restricciones |
 | 7 | `sql/07_reportes_basicos.sql` | 10 reportes de una sola tabla |
-| 8 | `sql/06_permisos.sql` | Da a cada rol permiso de ejecución. **Va al final** |
+| 8 | `sql/10_permisos.sql` | Da a cada rol permiso de ejecución. **Va al final** |
 | aparte | `sql/99_reset.sql` | Borra todas las tablas para empezar de nuevo |
 
-El número 06 se ejecuta después del 07 porque otorga permisos sobre los reportes del 07. El `README.md` (líneas 26 a 31) todavía dice "01 a 06" y no menciona el 07.
+Los scripts se ejecutan en orden numérico. El 10 va al final porque otorga permisos sobre todos los procedimientos, incluidos los de los reportes.
 
 ## 2. Inventario
 
@@ -145,7 +145,7 @@ Qué significa la columna "Lectura": **entero** (léelo completo), **hojear** (m
 | `sql/03_procedimientos.sql` | Operaciones `p_*` | 1280 | hojear (partes citadas) |
 | `sql/04_reportes.sql` | Reportes `r_*` | 776 | hojear (partes citadas) |
 | `sql/05_triggers.sql` | Auditoría | 144 | entero |
-| `sql/06_permisos.sql` | Permisos por rol | 173 | entero |
+| `sql/10_permisos.sql` | Permisos por rol | 173 | entero |
 | `sql/07_reportes_basicos.sql` | 10 reportes básicos | 448 | hojear (lee 3 o 4) |
 | `sql/99_reset.sql` | Borrar tablas | 29 | entero |
 | `sql/test_03.sql` | Prueba de procedimientos | 439 | hojear |
@@ -307,9 +307,9 @@ Abrir:
 
 - `sql/05_triggers.sql:15-22`: ideas clave.
 - `sql/05_triggers.sql:25-73`: trigger de personas.
-- `sql/06_permisos.sql:14-38`: principio de permisos.
-- `sql/06_permisos.sql:43-92`: revocar y otorgar.
-- `sql/06_permisos.sql:96-134`: reportes nuevos y administrador.
+- `sql/10_permisos.sql:14-38`: principio de permisos.
+- `sql/10_permisos.sql:43-92`: revocar y otorgar.
+- `sql/10_permisos.sql:96-134`: reportes nuevos y administrador.
 - `sql/test_05_06.sql:70-101`: pruebas del usuario del punto de acceso.
 
 Qué buscar: `:old` y `:new` (valor antes y después), `SESSION_USER` (quién inició sesión), `grant execute` (permiso para ejecutar).
@@ -402,7 +402,7 @@ Comando de ejemplo:
 | 15 | `src/punto_acceso.py:69-75` | Solo si está activa se verifica el rostro |
 | 16 | `src/punto_acceso.py:77` | Pide registrar el acceso |
 | 17 | `src/repositorio.py:66-74` | Prepara 3 salidas y llama a `p_registrar_acceso` |
-| 18 | `sql/06_permisos.sql:57` | El rol del punto tiene permiso para ejecutarlo |
+| 18 | `sql/10_permisos.sql:57` | El rol del punto tiene permiso para ejecutarlo |
 | 19 | `sql/03_procedimientos.sql:218-236` | Valida los datos de entrada |
 | 20 | `sql/03_procedimientos.sql:239-253` | El punto existe y está activo |
 | 21 | `sql/03_procedimientos.sql:256-274` | Lee umbrales, hora local y persona |
@@ -438,7 +438,7 @@ En el punto 1 no hay asistencia porque la zona es una puerta (línea 333 del pro
 | 12 | `src/app.py:637` y `src/app.py:119-120` | Llama a `consultar` |
 | 13 | `src/app.py:103-106` y `src/db.py:47-67` | Conecta con el usuario Oracle del rol |
 | 14 | `src/repositorio.py:104-109` | Revisa el nombre y llama al procedimiento con un cursor vacío |
-| 15 | `sql/06_permisos.sql:86` | El docente tiene permiso (el administrador lo recibe en las líneas 126-134) |
+| 15 | `sql/10_permisos.sql:86` | El docente tiene permiso (el administrador lo recibe en las líneas 126-134) |
 | 16 | `sql/04_reportes.sql:37-43` | Oracle valida la sección |
 | 17 | `sql/04_reportes.sql:45-69` | Abre el cursor con la consulta |
 | 18 | `src/repositorio.py:95-97` y `src/repositorio.py:110-112` | Convierte las filas en diccionarios y cierra el cursor |
@@ -465,7 +465,7 @@ Todo procedimiento tiene hasta cuatro partes:
 | Cuerpo | `begin` | Las instrucciones |
 | Excepciones | `exception` | Qué hacer si algo falla |
 
-La palabra `declare` aparece solo en bloques sin nombre, por ejemplo en `sql/06_permisos.sql:96`.
+La palabra `declare` aparece solo en bloques sin nombre, por ejemplo en `sql/10_permisos.sql:96`.
 
 Ejemplo real: `p_cancelar_sesion`, en `sql/03_procedimientos.sql:586-627`.
 
@@ -677,7 +677,7 @@ SQL
 **Borra todos los datos de las tablas del proyecto**, incluidos los que hayas creado. No borra el contenedor ni la carpeta `datos/`.
 
 ```
-for n in 99_reset 01_esquema 02_datos 03_procedimientos 04_reportes 05_triggers 07_reportes_basicos 06_permisos; do
+for n in 99_reset 01_esquema 02_datos 03_procedimientos 04_reportes 05_triggers 07_reportes_basicos 10_permisos; do
   docker cp sql/$n.sql oracle-xe:/tmp/$n.sql
   docker exec -i oracle-xe sqlplus -s 'acceso_owner/"Owner#2026"@XEPDB1' @/tmp/$n.sql < /dev/null
 done

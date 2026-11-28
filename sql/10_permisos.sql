@@ -6,10 +6,11 @@ set pagesize 100
 whenever sqlerror continue
 
 -- =====================================================================
--- 06_permisos.sql
--- Permisos de los roles. Ejecutar como ACCESO_OWNER despues de 03 y 04.
---   docker cp sql/06_permisos.sql oracle-xe:/tmp/06_permisos.sql
---   docker exec -i oracle-xe sqlplus -s 'acceso_owner/"Owner#2026"@XEPDB1' @/tmp/06_permisos.sql
+-- 10_permisos.sql
+-- Permisos de los roles. Ejecutar como ACCESO_OWNER AL FINAL, despues de
+-- 01 a 05 y 07 (y 08 y 09 cuando existan).
+--   docker cp sql/10_permisos.sql oracle-xe:/tmp/10_permisos.sql
+--   docker exec -i oracle-xe sqlplus -s 'acceso_owner/"Owner#2026"@XEPDB1' @/tmp/10_permisos.sql
 --
 -- Principio: los roles solo tienen EXECUTE sobre procedimientos; ningun rol
 -- recibe privilegios sobre tablas. Los procedimientos usan los derechos de
@@ -30,8 +31,7 @@ whenever sqlerror continue
 -- Los reportes de los modulos 07 a 09 se otorgan en la seccion 4b: el
 -- vigilante recibe los de seguridad y el docente los de asistencia; los
 -- demas son solo del admin. Si un objeto aun no existe se avisa y se otorga
--- al volver a ejecutar este script, por eso 06 se ejecuta AL FINAL (despues
--- de 07, 08 y 09).
+-- al volver a ejecutar este script.
 --
 -- Es re-ejecutable: primero se revocan todos los privilegios de objeto de
 -- los cuatro roles y luego se vuelven a otorgar.
@@ -104,7 +104,7 @@ declare
            and object_type in ('PROCEDURE', 'FUNCTION');
         if v_n = 0 then
             dbms_output.put_line('Aviso: ' || p_objeto
-                || ' aun no existe; se otorgara al volver a ejecutar 06');
+                || ' aun no existe; se otorgara al volver a ejecutar 10');
         else
             execute immediate 'grant execute on ' || p_objeto || ' to ' || p_rol;
         end if;

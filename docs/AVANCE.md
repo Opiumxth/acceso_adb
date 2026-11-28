@@ -188,7 +188,7 @@ Se ejecutó sobre el estado que dejó `test_03` (sesiones 900 y 901 cerradas, ac
 | Archivo | Contenido |
 |---|---|
 | `sql/05_triggers.sql` | `trg_aud_personas` y `trg_aud_restricciones`: cada `INSERT`, `UPDATE` o `DELETE` deja una fila en `auditoria` (tabla, operación, usuario, fecha, detalle). En los `UPDATE` el detalle lista solo los campos que cambiaron (`campo: [antes] -> [después]`) y no se registra nada si no cambió ningún campo auditado. |
-| `sql/06_permisos.sql` | Revoca todo lo otorgado antes a los cuatro roles y vuelve a otorgar solo `EXECUTE` sobre procedimientos. Imprime la matriz de permisos y comprueba que los roles tienen 0 privilegios sobre tablas y ninguno distinto de `EXECUTE`. |
+| `sql/10_permisos.sql` (antes `06_permisos.sql`) | Revoca todo lo otorgado antes a los cuatro roles y vuelve a otorgar solo `EXECUTE` sobre procedimientos. Imprime la matriz de permisos y comprueba que los roles tienen 0 privilegios sobre tablas y ninguno distinto de `EXECUTE`. |
 | `sql/test_05_06.sql` | Abre una sesión por cada usuario de aplicación (`u_punto`, `u_docente`, `u_vigilante`, `u_admin`) y por último `acceso_owner` para leer la bitácora. |
 
 ### Matriz de permisos (EXECUTE)
@@ -214,7 +214,7 @@ Total de `EXECUTE` por rol: punto de control 3, docente 6, vigilante 19 y admini
 2. **`p_buscar_personas` para el vigilante**: necesita encontrar al visitante y al anfitrión para emitir un pase. Es solo lectura.
 3. **Cerrar sesiones queda solo para el administrador.** La especificación da al docente únicamente reportes. Para que el docente cierre sus sesiones habría que validar que la sesión sea de una sección suya dentro del procedimiento (queda como pendiente).
 4. El trigger registra `SESSION_USER`, es decir, la persona que inició sesión (`U_ADMIN`, `U_VIGILANTE`...) aunque el cambio lo haga un procedimiento del esquema dueño. La fila de auditoría va en la misma transacción que el cambio: si el procedimiento hace `rollback`, la auditoría también se deshace.
-5. Los triggers se eliminan junto con sus tablas, así que después de `99_reset.sql` + `01` + `02` hay que volver a ejecutar `05_triggers.sql`. Orden completo de carga: `00, 01, 02, 03, 04, 05, 06`.
+5. Los triggers se eliminan junto con sus tablas, así que después de `99_reset.sql` + `01` + `02` hay que volver a ejecutar `05_triggers.sql`. Orden completo de carga actual: `00, 01, 02, 03, 04, 05, 07, 10` (el script de permisos se llamaba `06_permisos.sql`; se renombró a `10_permisos.sql` para que el orden numérico sea el de carga).
 6. En la reconstrucción final los triggers (`05`) existen antes de las pruebas, así que la bitácora también registra lo que hizo `test_03` como `ACCESO_OWNER` (16 filas en total).
 
 ### Resultado de `sql/test_05_06.sql`
@@ -340,12 +340,12 @@ La **cámara real**. No encendí la webcam porque capturaría tu imagen; la lect
 - **Un usuario Oracle por rol**: el login usa `PANEL_PASSWORD_<ROL>` de `.env` y todas las consultas se hacen con `u_admin`, `u_vigilante` o `u_docente`. Ningún rol lee tablas. Hay protección CSRF, cookie `HttpOnly` y `SameSite=Lax`, bloqueo tras 5 intentos fallidos, destino de login solo interno y escape de datos del usuario.
 - **Template (autorizado por el usuario, opción "todo local")**: SB Admin 7.0.7 (MIT), Bootstrap 5.2.3 y Font Awesome Free 6.7.2 en `src/static/vendor/`, con sus licencias y un README de procedencia. Los paquetes npm se verificaron por integridad SHA-512.
 - **Hora local**: el servidor Oracle está en UTC, 5 horas por delante de Lima. Las marcas se siguen guardando en hora del servidor, pero los reportes y el panel interpretan fechas y muestran horas en hora local (`ZONA_HORARIA`) con `f_desfase` y `f_hoy_local` (en `01_esquema.sql`). `02_datos.sql` genera las horas de clase e ingresos en hora local y siembra los accesos de hoy ya ocurridos.
-- **SQL nuevo**: `p_obtener_desfase`, `p_crear_sesion`, `p_cancelar_sesion`, `r_resumen_hoy`, `r_accesos_bitacora`, `r_zonas`, `r_secciones`, `r_sesiones`, `r_restricciones`; permisos en `06_permisos.sql` (vigilante: resumen, bitácora, zonas y restricciones; docente: secciones y sesiones; admin: todo).
+- **SQL nuevo**: `p_obtener_desfase`, `p_crear_sesion`, `p_cancelar_sesion`, `r_resumen_hoy`, `r_accesos_bitacora`, `r_zonas`, `r_secciones`, `r_sesiones`, `r_restricciones`; permisos en `10_permisos.sql` (vigilante: resumen, bitácora, zonas y restricciones; docente: secciones y sesiones; admin: todo).
 
 ### Pruebas
 
 - `tests/test_panel.py`: 64 pruebas, todas OK (login y seguridad, matriz de permisos por rol, flujos de personas, accesos, asistencia, incidencias, pases, restricciones y reportes, hora local contra el reloj de Lima). Suite completa con la Etapa 6: 113 pruebas OK. Las pruebas limpian lo que crean y cierran las incidencias que disparan.
-- Reconstrucción desde cero de `00` a `06`: 0 errores `ORA-` y 0 errores de compilación. Evidencia regenerada.
+- Reconstrucción desde cero de todos los scripts: 0 errores `ORA-` y 0 errores de compilación. Evidencia regenerada.
 - Evidencia: `docs/evidencia/etapa7_panel.txt` y capturas en `docs/evidencia/panel/`.
 
 ### Cómo ejecutarlo

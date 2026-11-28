@@ -118,7 +118,7 @@ class TestReglasDelPanel(unittest.TestCase):
         self.assertEqual(panel.menu_para("desconocido"), [])
 
     def test_los_reportes_por_rol_coinciden_con_los_permisos_de_oracle(self):
-        # los GRANT de sql/06_permisos.sql: el vigilante solo ejecuta reportes de seguridad
+        # los GRANT de sql/10_permisos.sql: el vigilante solo ejecuta reportes de seguridad
         # y el docente solo los de asistencia
         procs = {rol: {r["procedimiento"] for _, r in panel.reportes_para(rol)} for rol in ROLES}
         self.assertEqual(procs["vigilante"], {"r_accesos_denegados", "r_incidencias",

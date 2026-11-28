@@ -9,7 +9,7 @@ whenever sqlerror continue
 -- =====================================================================
 -- test_07.sql - Prueba de los 10 reportes basicos de 07_reportes_basicos.sql
 --
--- Ejecutar como ACCESO_OWNER (despues de 06 para la parte de roles):
+-- Ejecutar como ACCESO_OWNER (despues de 10 para la parte de roles):
 --   docker cp sql/test_07.sql oracle-xe:/tmp/test_07.sql
 --   docker exec -i oracle-xe sqlplus -s 'acceso_owner/"Owner#2026"@XEPDB1' @/tmp/test_07.sql
 --

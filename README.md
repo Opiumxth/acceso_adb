@@ -18,17 +18,17 @@ docker start oracle-xe            # si ya existía
 docker logs -f oracle-xe          # esperar "DATABASE IS READY TO USE!" y salir con Ctrl+C
 ```
 
-**2. Base de datos** (desde la raíz del repositorio). El script 00 se ejecuta como SYSTEM y los 01 a 06 como `acceso_owner`:
+**2. Base de datos** (desde la raíz del repositorio). El script 00 se ejecuta como SYSTEM y los demás como `acceso_owner`, en orden numérico (`10_permisos` siempre al final):
 ```
 docker cp sql/00_admin.sql oracle-xe:/tmp/00_admin.sql
 docker exec -i oracle-xe sqlplus -s 'system/"admin123"@XEPDB1' @/tmp/00_admin.sql
 
-for n in 01_esquema 02_datos 03_procedimientos 04_reportes 05_triggers 06_permisos; do
+for n in 01_esquema 02_datos 03_procedimientos 04_reportes 05_triggers 07_reportes_basicos 10_permisos; do
   docker cp sql/$n.sql oracle-xe:/tmp/$n.sql
   docker exec -i oracle-xe sqlplus -s 'acceso_owner/"Owner#2026"@XEPDB1' @/tmp/$n.sql < /dev/null
 done
 ```
-Para empezar de nuevo: `sql/99_reset.sql` (como `acceso_owner`) y luego 01 a 06 otra vez.
+Para empezar de nuevo: `sql/99_reset.sql` (como `acceso_owner`) y luego el bucle anterior otra vez.
 
 **3. Python:**
 ```
@@ -83,7 +83,7 @@ Si estos errores no aparecieran, los permisos estarían mal.
 ## Estructura
 | Carpeta | Contenido |
 |---|---|
-| `sql/` | Scripts de Oracle `00` a `06`, `99_reset` y las pruebas `test_*.sql` |
+| `sql/` | Scripts de Oracle `00` a `05`, `07`, `10_permisos`, `99_reset` y las pruebas `test_*.sql` |
 | `src/` | Python: `punto_acceso.py`, `main.py` (menú), `app.py` (panel) y sus módulos |
 | `tests/` | Pruebas automáticas de Python |
 | `docs/` | `RESUMEN.md` (resumen con diagrama ER), `AVANCE.md` (decisiones por etapa) y `evidencia/` (salida real de las pruebas y capturas del panel) |

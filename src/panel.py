@@ -2,7 +2,7 @@
 
 La seguridad real la da Oracle: cada rol se conecta con su propio usuario
 (u_admin, u_vigilante o u_docente), que solo puede ejecutar los procedimientos
-que le concede sql/06_permisos.sql. Los permisos de este modulo solo deciden
+que le concede sql/10_permisos.sql. Los permisos de este modulo solo deciden
 que pantallas, botones y reportes se muestran en el menu.
 """
 import hmac

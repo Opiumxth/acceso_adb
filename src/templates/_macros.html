@@ -1,25 +1,47 @@
-{# Insignia de color segun el valor (ver panel.clase_insignia) #}
+{# Pildora de color segun el valor (ver panel.clase_insignia). Siempre lleva
+   el texto; la clase bg-* va al final y estado-<valor> permite ajustar el color. #}
 {% macro badge(valor_) -%}
-<span class="badge bg-{{ valor_|insignia }}">{{ valor_|valor }}</span>
+<span class="badge pildora estado-{{ (valor_|valor)|replace(' ', '_') }} bg-{{ valor_|insignia }}">{{ valor_|valor }}</span>
+{%- endmacro %}
+
+{# Barra fina de porcentaje (0 a 100) con su cifra. color: verde, rojo, ambar o vacio. #}
+{% macro barra(porcentaje, color='') -%}
+{% set ancho = [[porcentaje, 0]|max, 100]|min %}
+<span class="celda-progreso">
+    <span class="progreso" aria-hidden="true"><span class="{{ color }}" style="width: {{ ancho }}%"></span></span>
+    <span>{{ porcentaje|valor }}%</span>
+</span>
+{%- endmacro %}
+
+{# Aviso para listados sin filas #}
+{% macro vacio(mensaje, icono='fa-inbox') -%}
+<div class="vacio">
+    <i class="fas {{ icono }}" aria-hidden="true"></i>
+    <p class="mb-0">{{ mensaje }}</p>
+</div>
 {%- endmacro %}
 
 {# Tabla generica a partir de la lista de diccionarios que devuelve un cursor.
-   columnas: orden a mostrar (por defecto, las del cursor). badges: columnas que se pintan como insignia. #}
-{% macro tabla(filas, columnas=none, badges=(), vacio='Sin resultados.') -%}
+   columnas: orden a mostrar (por defecto, las del cursor). badges: columnas que se pintan como insignia.
+   barras: {columna: color} para las columnas de porcentaje que se muestran con una barra. #}
+{% macro tabla(filas, columnas=none, badges=(), vacio='Sin resultados.', barras={}) -%}
 {% if not filas %}
-<p class="text-muted mb-0">{{ vacio }}</p>
+<div class="vacio">
+    <i class="fas fa-inbox" aria-hidden="true"></i>
+    <p class="mb-0">{{ vacio }}</p>
+</div>
 {% else %}
 {% set cols = columnas if columnas else (filas[0].keys()|list) %}
 <div class="table-responsive">
-    <table class="table table-sm table-striped table-hover align-middle mb-0">
-        <thead class="table-light">
+    <table class="table table-hover align-middle">
+        <thead>
         <tr>{% for c in cols %}<th>{{ c|columna }}</th>{% endfor %}</tr>
         </thead>
         <tbody>
         {% for f in filas %}
         <tr>
             {% for c in cols %}
-            <td>{% if c in badges and f[c] is not none %}{{ badge(f[c]) }}{% else %}{{ f[c]|valor }}{% endif %}</td>
+            <td>{% if c in badges and f[c] is not none %}{{ badge(f[c]) }}{% elif c in barras and f[c] is not none %}{{ barra(f[c], barras[c]) }}{% else %}{{ f[c]|valor }}{% endif %}</td>
             {% endfor %}
         </tr>
         {% endfor %}

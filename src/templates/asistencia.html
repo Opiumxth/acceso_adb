@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 {% block titulo %}Asistencia{% endblock %}
+{% from "_macros.html" import vacio %}
 {% block contenido %}
-<h1 class="mt-4">Asistencia</h1>
-<ol class="breadcrumb mb-4"><li class="breadcrumb-item active">Elija una sección para ver su asistencia y sus sesiones</li></ol>
+<p class="subtitulo">Elija una sección para ver su asistencia y sus sesiones</p>
 <div class="card mb-4">
-    <div class="card-header"><i class="fas fa-clipboard-user me-1"></i> Secciones</div>
+    <div class="card-header">Secciones</div>
     <div class="card-body">
         {% if not secciones %}
-        <p class="text-muted mb-0">No hay secciones.</p>
+        {{ vacio('No hay secciones.', 'fa-clipboard-user') }}
         {% else %}
         <div class="table-responsive">
-            <table class="table table-sm table-striped table-hover align-middle mb-0">
-                <thead class="table-light">
+            <table class="table table-hover align-middle">
+                <thead>
                 <tr><th>Curso</th><th>Grupo</th><th>Periodo</th><th>Docente</th><th>Aula</th><th>Inscritos</th><th>Sesiones cerradas</th><th>Abiertas</th><th></th></tr>
                 </thead>
                 <tbody>

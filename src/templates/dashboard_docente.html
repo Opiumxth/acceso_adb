@@ -1,34 +1,56 @@
 {% extends "base.html" %}
-{% from "_macros.html" import tabla %}
+{% from "_macros.html" import vacio %}
 {% block titulo %}Dashboard{% endblock %}
+{% block encabezado %}Dashboard del docente{% endblock %}
 {% block contenido %}
-<h1 class="mt-4">Dashboard del docente</h1>
-<ol class="breadcrumb mb-4"><li class="breadcrumb-item active">Secciones y avance de asistencia</li></ol>
-<div class="card mb-4">
-    <div class="card-header"><i class="fas fa-clipboard-user me-1"></i> Secciones</div>
-    <div class="card-body">
-        {% if not secciones %}
-        <p class="text-muted mb-0">No hay secciones.</p>
-        {% else %}
-        <div class="table-responsive">
-            <table class="table table-sm table-striped table-hover align-middle mb-0">
-                <thead class="table-light">
-                <tr><th>Curso</th><th>Grupo</th><th>Periodo</th><th>Docente</th><th>Aula</th><th>Inscritos</th><th>Sesiones cerradas</th><th></th></tr>
-                </thead>
-                <tbody>
-                {% for s in secciones %}
-                <tr>
-                    <td>{{ s.curso }} - {{ s.nombre_curso }}</td><td>{{ s.grupo }}</td><td>{{ s.periodo }}</td>
-                    <td>{{ s.docente }}</td><td>{{ s.aula }}</td><td>{{ s.inscritos }}</td><td>{{ s.sesiones_cerradas }}</td>
-                    <td><a class="btn btn-sm btn-primary" href="{{ url_for('asistencia_seccion', id_seccion=s.id_seccion) }}">Ver asistencia</a></td>
-                </tr>
-                {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        {% endif %}
-    </div>
+<p class="subtitulo">Secciones y avance de asistencia</p>
+
+{% if not secciones %}
+{{ vacio('No hay secciones.', 'fa-clipboard-user') }}
+{% else %}
+<div class="rejilla-indicadores">
+    <article class="card indicador">
+        <div class="indicador-cabecera"><span>Secciones</span><i class="fas fa-clipboard-user" aria-hidden="true"></i></div>
+        <div class="indicador-numero">{{ secciones|length }}</div>
+        <div class="indicador-apoyo">Con asistencia para consultar</div>
+    </article>
+    <article class="card indicador">
+        <div class="indicador-cabecera"><span>Inscripciones</span><i class="fas fa-users" aria-hidden="true"></i></div>
+        <div class="indicador-numero">{{ secciones|sum(attribute='inscritos') }}</div>
+        <div class="indicador-apoyo">Suma de inscritos en las secciones</div>
+    </article>
+    <article class="card indicador">
+        <div class="indicador-cabecera"><span>Sesiones cerradas</span><i class="fas fa-lock" aria-hidden="true"></i></div>
+        <div class="indicador-numero">{{ secciones|sum(attribute='sesiones_cerradas') }}</div>
+        <div class="indicador-apoyo">Cuentan para el porcentaje de faltas</div>
+    </article>
+    <article class="card indicador">
+        <div class="indicador-cabecera"><span>Sesiones abiertas</span><i class="fas fa-calendar-days" aria-hidden="true"></i></div>
+        <div class="indicador-numero">{{ secciones|sum(attribute='sesiones_abiertas') }}</div>
+        <div class="indicador-apoyo">Programadas o en curso</div>
+    </article>
 </div>
+
+<div class="rejilla-tarjetas">
+    {% for s in secciones %}
+    {% set total = s.sesiones_cerradas + s.sesiones_abiertas %}
+    {% set avance = (100 * s.sesiones_cerradas / total)|round|int if total else 0 %}
+    <article class="card tarjeta">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+            <h3>{{ s.curso }} - {{ s.nombre_curso }}</h3>
+            <span class="badge contador">Grupo {{ s.grupo }}</span>
+        </div>
+        <p>{{ s.docente }} · {{ s.aula }} · {{ s.periodo }}</p>
+        <div class="progreso" aria-hidden="true"><span style="width: {{ avance }}%"></span></div>
+        <p>{{ s.sesiones_cerradas }} de {{ total }} sesiones cerradas</p>
+        <div class="pie-tarjeta">
+            <span class="small text-muted">{{ s.inscritos }} inscritos</span>
+            <a class="btn btn-sm btn-primary" href="{{ url_for('asistencia_seccion', id_seccion=s.id_seccion) }}">Ver asistencia</a>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% endif %}
 <p class="text-muted small">Como docente puede consultar la asistencia, los alumnos en riesgo y los reportes de asistencia.
     Cerrar sesiones y programar nuevas lo hace el administrador.</p>
 {% endblock %}

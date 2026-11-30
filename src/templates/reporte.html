@@ -2,8 +2,7 @@
 {% from "_macros.html" import tabla %}
 {% block titulo %}{{ reporte.titulo }}{% endblock %}
 {% block contenido %}
-<h1 class="mt-4">{{ reporte.titulo }}</h1>
-<ol class="breadcrumb mb-4">
+<ol class="breadcrumb">
     <li class="breadcrumb-item"><a href="{{ url_for('reportes') }}">Reportes</a></li>
     {% if categoria %}<li class="breadcrumb-item">{{ categoria }}</li>{% endif %}
     <li class="breadcrumb-item active"><code>{{ reporte.procedimiento }}</code></li>
@@ -53,10 +52,10 @@
 {% endif %}
 
 {% if filas is not none %}
-<div class="card mb-3">
+<div class="card tarjeta-visor mb-3">
     <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
-        <span><i class="fas fa-file-pdf me-1"></i> Documento PDF</span>
-        <span>
+        <span><i class="fas fa-file-pdf me-1" aria-hidden="true"></i> Documento PDF</span>
+        <span class="d-flex flex-wrap gap-2">
             <a class="btn btn-sm btn-primary" href="{{ enlaces.descargar }}"><i class="fas fa-download"></i> Descargar PDF</a>
             {% if filas %}
             <a class="btn btn-sm btn-outline-secondary" href="{{ enlaces.csv }}"><i class="fas fa-file-csv"></i> Descargar CSV</a>
@@ -67,9 +66,10 @@
     <div class="card-footer small text-muted">Si el navegador no muestra el documento, <a href="{{ enlaces.ver }}" target="_blank" rel="noopener">ábralo en otra pestaña</a>.</div>
 </div>
 <details class="card mb-4">
-    <summary class="card-header"><i class="fas fa-table me-1"></i> Ver los datos como tabla: {{ filas|length }} fila(s)</summary>
+    <summary class="card-header"><i class="fas fa-table me-1" aria-hidden="true"></i> Ver los datos como tabla: {{ filas|length }} fila(s)</summary>
     <div class="card-body">
-        {{ tabla(filas) }}
+        {# las columnas de estado se pintan como pildoras #}
+        {{ tabla(filas, badges=('resultado', 'gravedad', 'estado', 'estado_inscripcion', 'estado_actual', 'estado_final', 'asistencia', 'nivel', 'importancia')) }}
     </div>
 </details>
 {% endif %}

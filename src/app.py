@@ -86,6 +86,8 @@ def contexto():
         "csrf_token": csrf_token,
         "rol": rol,
         "nombre_rol": panel.ROLES.get(rol),
+        # solo para mostrarlo en la cabecera: usuario de Oracle del rol
+        "usuario_oracle": config.credenciales(rol)[0] if rol in panel.ROLES else None,
         "puede": lambda pantalla: bool(rol) and panel.puede(rol, pantalla),
         "menu": panel.menu_para(rol) if rol else [],
     }

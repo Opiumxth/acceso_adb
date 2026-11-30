@@ -3,72 +3,51 @@
 {% block titulo %}Dashboard{% endblock %}
 {% block contenido %}
 {% set hoy = resumen.fecha_hora_local[:10] %}
-<h1 class="mt-4">Dashboard</h1>
-<ol class="breadcrumb mb-4">
-    <li class="breadcrumb-item active">Hoy, {{ resumen.fecha_hora_local }} (hora local)</li>
-</ol>
+{% set pct_permitidos = (100 * resumen.permitidos_hoy / resumen.accesos_hoy)|round|int if resumen.accesos_hoy else 0 %}
+{% set pct_denegados = (100 * resumen.denegados_hoy / resumen.accesos_hoy)|round|int if resumen.accesos_hoy else 0 %}
+<p class="subtitulo">Hoy, {{ resumen.fecha_hora_local }} (hora local)</p>
 
-<div class="row">
-    <div class="col-xl-3 col-md-6">
-        <div class="card bg-primary text-white mb-4">
-            <div class="card-body">
-                <div class="estadistica-grande">{{ resumen.accesos_hoy }}</div>
-                Accesos de hoy ({{ resumen.permitidos_hoy }} permitidos)
-            </div>
-            <div class="card-footer d-flex align-items-center justify-content-between">
-                <a class="small text-white stretched-link" href="{{ url_for('accesos', filtrar=1, desde=hoy, hasta=hoy) }}">Ver bitácora</a>
-                <div class="small text-white"><i class="fas fa-angle-right"></i></div>
-            </div>
+<div class="rejilla-indicadores">
+    <article class="card indicador">
+        <div class="indicador-cabecera"><span>Accesos de hoy</span><i class="fas fa-door-open" aria-hidden="true"></i></div>
+        <div class="indicador-numero">{{ resumen.accesos_hoy }}</div>
+        <div class="indicador-apoyo">{{ resumen.permitidos_hoy }} permitidos ({{ pct_permitidos }}%)</div>
+        <div class="progreso" aria-hidden="true"><span class="verde" style="width: {{ pct_permitidos }}%"></span></div>
+        <a class="indicador-enlace stretched-link" href="{{ url_for('accesos', filtrar=1, desde=hoy, hasta=hoy) }}">Ver bitácora <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+    </article>
+    <article class="card indicador">
+        <div class="indicador-cabecera"><span>Accesos denegados hoy</span><i class="fas fa-user-slash" aria-hidden="true"></i></div>
+        <div class="indicador-numero">{{ resumen.denegados_hoy }}</div>
+        <div class="indicador-apoyo">{{ pct_denegados }}% de las lecturas de hoy</div>
+        <div class="progreso" aria-hidden="true"><span class="rojo" style="width: {{ pct_denegados }}%"></span></div>
+        <a class="indicador-enlace stretched-link" href="{{ url_for('accesos', filtrar=1, desde=hoy, hasta=hoy, resultado='denegado') }}">Ver denegados <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+    </article>
+    <article class="card indicador">
+        <div class="indicador-cabecera"><span>Incidencias abiertas</span><i class="fas fa-triangle-exclamation" aria-hidden="true"></i></div>
+        <div class="indicador-numero">{{ resumen.incidencias_abiertas }}</div>
+        <div class="indicador-apoyo">
+            <span class="badge pildora estado-alta bg-{{ 'danger' if resumen.incidencias_altas else 'secondary' }}">{{ resumen.incidencias_altas }} de gravedad alta</span>
         </div>
-    </div>
-    <div class="col-xl-3 col-md-6">
-        <div class="card bg-danger text-white mb-4">
-            <div class="card-body">
-                <div class="estadistica-grande">{{ resumen.denegados_hoy }}</div>
-                Accesos denegados hoy
-            </div>
-            <div class="card-footer d-flex align-items-center justify-content-between">
-                <a class="small text-white stretched-link" href="{{ url_for('accesos', filtrar=1, desde=hoy, hasta=hoy, resultado='denegado') }}">Ver denegados</a>
-                <div class="small text-white"><i class="fas fa-angle-right"></i></div>
-            </div>
-        </div>
-    </div>
-    <div class="col-xl-3 col-md-6">
-        <div class="card bg-warning text-dark mb-4">
-            <div class="card-body">
-                <div class="estadistica-grande">{{ resumen.incidencias_abiertas }}</div>
-                Incidencias abiertas ({{ resumen.incidencias_altas }} de gravedad alta)
-            </div>
-            <div class="card-footer d-flex align-items-center justify-content-between">
-                <a class="small text-dark stretched-link" href="{{ url_for('incidencias', estado='abierta') }}">Ver incidencias</a>
-                <div class="small text-dark"><i class="fas fa-angle-right"></i></div>
-            </div>
-        </div>
-    </div>
-    <div class="col-xl-3 col-md-6">
-        <div class="card bg-success text-white mb-4">
-            <div class="card-body">
-                <div class="estadistica-grande">{{ resumen.sesiones_en_curso }}</div>
-                Sesiones de clase en curso
-            </div>
-            <div class="card-footer d-flex align-items-center justify-content-between">
-                {% if puede('asistencia') %}
-                <a class="small text-white stretched-link" href="{{ url_for('asistencia') }}">Ver asistencia</a>
-                <div class="small text-white"><i class="fas fa-angle-right"></i></div>
-                {% else %}
-                <span class="small text-white">Solo el administrador y los docentes ven la asistencia</span>
-                {% endif %}
-            </div>
-        </div>
-    </div>
+        <a class="indicador-enlace stretched-link" href="{{ url_for('incidencias', estado='abierta') }}">Ver incidencias <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+    </article>
+    <article class="card indicador">
+        <div class="indicador-cabecera"><span>Sesiones de clase en curso</span><i class="fas fa-chalkboard-user" aria-hidden="true"></i></div>
+        <div class="indicador-numero">{{ resumen.sesiones_en_curso }}</div>
+        {% if puede('asistencia') %}
+        <div class="indicador-apoyo">Clases abiertas en este momento</div>
+        <a class="indicador-enlace stretched-link" href="{{ url_for('asistencia') }}">Ver asistencia <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+        {% else %}
+        <div class="indicador-apoyo">Solo el administrador y los docentes ven la asistencia</div>
+        {% endif %}
+    </article>
 </div>
 
-<div class="row">
+<div class="row g-4 mb-4">
     <div class="col-xl-8">
-        <div class="card mb-4">
-            <div class="card-header">
-                <i class="fas fa-chart-column me-1"></i> Flujo de hoy por hora (hora local)
-                <span class="float-end small">
+        <section class="card h-100">
+            <div class="card-header d-flex flex-wrap justify-content-between gap-2">
+                <span>Flujo de hoy por hora (hora local)</span>
+                <span class="small fw-normal">
                     <span class="leyenda-ok"></span>permitidos
                     <span class="leyenda-no ms-2"></span>denegados
                 </span>
@@ -88,39 +67,39 @@
                     {% endfor %}
                 </div>
             </div>
-        </div>
+        </section>
     </div>
     <div class="col-xl-4">
-        <div class="card mb-4">
-            <div class="card-header"><i class="fas fa-list-check me-1"></i> Estado actual</div>
-            <ul class="list-group list-group-flush">
-                <li class="list-group-item d-flex justify-content-between">Personas distintas que ingresaron hoy <strong>{{ resumen.personas_hoy }}</strong></li>
-                <li class="list-group-item d-flex justify-content-between">Pases de visitantes vigentes
-                    <a href="{{ url_for('pases') }}"><strong>{{ resumen.pases_vigentes }}</strong></a></li>
-                <li class="list-group-item d-flex justify-content-between">Restricciones vigentes
-                    <a href="{{ url_for('restricciones') }}"><strong>{{ resumen.restricciones_vigentes }}</strong></a></li>
-                <li class="list-group-item d-flex justify-content-between">Incidencias de gravedad alta abiertas <strong>{{ resumen.incidencias_altas }}</strong></li>
-            </ul>
-        </div>
+        <section class="card h-100">
+            <div class="card-header">Estado actual</div>
+            <div class="card-body">
+                <ul class="lista-datos">
+                    <li>Personas distintas que ingresaron hoy <strong>{{ resumen.personas_hoy }}</strong></li>
+                    <li>Pases de visitantes vigentes <a href="{{ url_for('pases') }}"><strong>{{ resumen.pases_vigentes }}</strong></a></li>
+                    <li>Restricciones vigentes <a href="{{ url_for('restricciones') }}"><strong>{{ resumen.restricciones_vigentes }}</strong></a></li>
+                    <li>Incidencias de gravedad alta abiertas <strong>{{ resumen.incidencias_altas }}</strong></li>
+                </ul>
+            </div>
+        </section>
     </div>
 </div>
 
-<div class="row">
-    <div class="col-xl-7">
-        <div class="card mb-4">
-            <div class="card-header"><i class="fas fa-ban me-1"></i> Últimos accesos denegados</div>
+<div class="row g-4">
+    <div class="col-12">
+        <section class="card h-100">
+            <div class="card-header">Últimos accesos denegados</div>
             <div class="card-body">
                 {{ tabla(denegados, ['fecha_hora', 'codigo', 'persona', 'zona', 'motivo'], vacio='No hay accesos denegados.') }}
             </div>
-        </div>
+        </section>
     </div>
-    <div class="col-xl-5">
-        <div class="card mb-4">
-            <div class="card-header"><i class="fas fa-triangle-exclamation me-1"></i> Incidencias abiertas</div>
+    <div class="col-12">
+        <section class="card h-100">
+            <div class="card-header">Incidencias abiertas</div>
             <div class="card-body">
                 {{ tabla(incidencias, ['fecha', 'tipo', 'gravedad', 'zona'], badges=('gravedad',), vacio='No hay incidencias abiertas.') }}
             </div>
-        </div>
+        </section>
     </div>
 </div>
 {% endblock %}

@@ -1,9 +1,8 @@
 {% extends "base.html" %}
-{% from "_macros.html" import badge %}
+{% from "_macros.html" import badge, vacio %}
 {% block titulo %}Incidencias{% endblock %}
 {% block contenido %}
-<h1 class="mt-4">Incidencias</h1>
-<ol class="breadcrumb mb-4"><li class="breadcrumb-item active">Generadas por el sistema o registradas por el vigilante</li></ol>
+<p class="subtitulo">Generadas por el sistema o registradas por el vigilante</p>
 
 <form method="get" class="card card-body mb-3">
     <div class="row g-2 align-items-end">
@@ -29,24 +28,24 @@
 </form>
 
 <div class="card mb-4">
-    <div class="card-header"><i class="fas fa-triangle-exclamation me-1"></i> {{ filas|length }} incidencia(s)</div>
+    <div class="card-header">{{ filas|length }} incidencia(s)</div>
     <div class="card-body">
         {% if not filas %}
-        <p class="text-muted mb-0">No hay incidencias con ese criterio.</p>
+        {{ vacio('No hay incidencias con ese criterio.', 'fa-circle-check') }}
         {% else %}
         <div class="table-responsive">
-            <table class="table table-sm table-striped align-middle mb-0 tabla-compacta">
-                <thead class="table-light">
+            <table class="table align-middle tabla-compacta tabla-incidencias">
+                <thead>
                 <tr><th>N.º</th><th>Fecha</th><th>Zona</th><th>Tipo</th><th>Gravedad</th><th>Estado</th><th>Origen</th><th>Persona</th><th>Descripción</th><th>Acción</th></tr>
                 </thead>
                 <tbody>
                 {% for i in filas %}
                 <tr>
-                    <td>{{ i.id_incidencia }}</td><td class="text-nowrap">{{ i.fecha }}</td><td>{{ i.zona }}</td><td>{{ i.tipo }}</td>
+                    <td>{{ i.id_incidencia }}</td><td>{{ i.fecha }}</td><td>{{ i.zona }}</td><td>{{ i.tipo }}</td>
                     <td>{{ badge(i.gravedad) }}</td><td>{{ badge(i.estado) }}</td><td>{{ i.origen }}</td>
                     <td>{% if i.persona %}{{ i.codigo_persona|valor }} {{ i.persona }}{% else %}-{% endif %}</td>
-                    <td style="min-width: 240px">{{ i.descripcion|valor }}</td>
-                    <td style="min-width: 220px">
+                    <td class="col-descripcion">{{ i.descripcion|valor }}</td>
+                    <td class="col-accion">
                         {% if i.estado != 'resuelta' %}
                         <form method="post" action="{{ url_for('incidencia_estado', id_incidencia=i.id_incidencia) }}" class="d-flex flex-wrap gap-1">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -70,7 +69,7 @@
 </div>
 
 <div class="card mb-4">
-    <div class="card-header"><i class="fas fa-plus me-1"></i> Registrar una incidencia</div>
+    <div class="card-header">Registrar una incidencia</div>
     <div class="card-body">
         <form method="post" action="{{ url_for('incidencia_nueva') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

@@ -1,27 +1,34 @@
 {% extends "base.html" %}
 {% block titulo %}Reportes{% endblock %}
 {% block contenido %}
-<h1 class="mt-4">Reportes</h1>
-<ol class="breadcrumb mb-4"><li class="breadcrumb-item active">Cada reporte ejecuta un procedimiento r_* de Oracle (REF CURSOR) con el usuario de su rol y se muestra en PDF</li></ol>
+<p class="subtitulo">Cada reporte ejecuta un procedimiento r_* de Oracle (REF CURSOR) con el usuario de su rol y se muestra en PDF</p>
+
+{% set iconos = {'basicos': 'fa-table', 'especificos': 'fa-diagram-project', 'completos': 'fa-code', 'control': 'fa-shield-halved'} %}
+<nav class="rejilla-indicadores" aria-label="Categorías de reportes">
+    {% for id, titulo, descripcion, lista in categorias %}
+    <a class="card indicador" href="#{{ id }}">
+        <span class="indicador-cabecera"><span>{{ titulo }}</span><i class="fas {{ iconos.get(id, 'fa-folder') }}" aria-hidden="true"></i></span>
+        <span class="indicador-numero d-block">{{ lista|length }}</span>
+        <span class="indicador-apoyo d-block">{{ descripcion }}</span>
+    </a>
+    {% endfor %}
+</nav>
+
 {% for id, titulo, descripcion, lista in categorias %}
-<h2 class="h4 mt-2" id="{{ id }}">{{ titulo }} <span class="badge bg-secondary">{{ lista|length }}</span></h2>
+<h2 class="titulo-categoria" id="{{ id }}">{{ titulo }} <span class="badge contador">{{ lista|length }}</span></h2>
 <p class="text-muted small">{{ descripcion }}</p>
-<div class="row mb-3">
+<div class="rejilla-tarjetas">
     {% for clave, r in lista %}
-    <div class="col-xl-4 col-md-6 mb-4">
-        <div class="card h-100">
-            <div class="card-body">
-                <h5 class="card-title">{{ r.titulo }}</h5>
-                <p class="card-text small text-muted">{{ r.descripcion }}</p>
-                <code class="small">{{ r.procedimiento }}</code>
-            </div>
-            <div class="card-footer">
-                <a class="btn btn-primary btn-sm" href="{{ url_for('reporte', clave=clave) }}"><i class="fas fa-play"></i> Ejecutar</a>
-            </div>
+    <article class="card tarjeta">
+        <h3>{{ r.titulo }}</h3>
+        <p>{{ r.descripcion }}</p>
+        <div class="pie-tarjeta">
+            <code>{{ r.procedimiento }}</code>
+            <a class="btn btn-primary btn-sm" href="{{ url_for('reporte', clave=clave) }}"><i class="fas fa-play" aria-hidden="true"></i> Ejecutar</a>
         </div>
-    </div>
+    </article>
     {% else %}
-    <div class="col-12"><p class="fst-italic text-muted">No hay reportes de esta categoría para su rol.</p></div>
+    <p class="fst-italic text-muted m-0">No hay reportes de esta categoría para su rol.</p>
     {% endfor %}
 </div>
 {% endfor %}

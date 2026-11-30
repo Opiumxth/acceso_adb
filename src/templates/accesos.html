@@ -1,9 +1,8 @@
 {% extends "base.html" %}
-{% from "_macros.html" import badge %}
+{% from "_macros.html" import badge, vacio %}
 {% block titulo %}Bitácora de accesos{% endblock %}
 {% block contenido %}
-<h1 class="mt-4">Bitácora de accesos</h1>
-<ol class="breadcrumb mb-4"><li class="breadcrumb-item active">Lecturas del punto de control, permitidas y denegadas (hora local)</li></ol>
+<p class="subtitulo">Lecturas del punto de control, permitidas y denegadas (hora local)</p>
 
 <form method="get" class="card card-body mb-3">
     <input type="hidden" name="filtrar" value="1">
@@ -51,23 +50,23 @@
 {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
 
 <div class="card mb-4">
-    <div class="card-header"><i class="fas fa-door-open me-1"></i> {{ filas|length }} acceso(s)
+    <div class="card-header">{{ filas|length }} acceso(s)
         {% if limite_alcanzado %}<span class="text-muted small">(se muestran los más recientes; hay más con estos filtros)</span>{% endif %}
     </div>
     <div class="card-body">
         {% if not filas %}
-        <p class="text-muted mb-0">No hay accesos con esos filtros.</p>
+        {{ vacio('No hay accesos con esos filtros.', 'fa-door-closed') }}
         {% else %}
         <div class="table-responsive">
-            <table class="table table-sm table-striped table-hover align-middle mb-0 tabla-compacta">
-                <thead class="table-light">
+            <table class="table table-hover align-middle tabla-compacta">
+                <thead>
                 <tr><th>N.º</th><th>Fecha y hora</th><th>Código</th><th>Persona</th><th>Tipo</th><th>Zona</th><th>Punto</th><th>Resultado</th><th>Motivo</th><th>Método</th><th>Confianza</th></tr>
                 </thead>
                 <tbody>
                 {% for a in filas %}
                 <tr>
                     <td>{{ a.id_acceso }}</td><td class="text-nowrap">{{ a.fecha_hora }}</td><td>{{ a.codigo }}</td>
-                    <td>{{ a.persona }}</td><td>{{ a.tipo_persona|valor }}</td><td>{{ a.zona }}</td><td>{{ a.punto }}</td>
+                    <td class="text-nowrap">{{ a.persona }}</td><td>{{ a.tipo_persona|valor }}</td><td>{{ a.zona }}</td><td>{{ a.punto }}</td>
                     <td>{{ badge(a.resultado) }}</td><td>{{ a.motivo|valor }}</td><td>{{ a.metodo }}</td><td>{{ a.confianza|valor }}</td>
                 </tr>
                 {% endfor %}

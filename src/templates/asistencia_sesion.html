@@ -1,19 +1,26 @@
 {% extends "base.html" %}
 {% from "_macros.html" import tabla, badge, boton_post %}
 {% block titulo %}Sesión {{ sesion.id_sesion }}{% endblock %}
+{% block encabezado %}Sesión {{ sesion.id_sesion }} {{ badge(sesion.estado) }}{% endblock %}
 {% block contenido %}
-<h1 class="mt-4">Sesión {{ sesion.id_sesion }} {{ badge(sesion.estado) }}</h1>
-<ol class="breadcrumb mb-4">
+<ol class="breadcrumb">
     <li class="breadcrumb-item"><a href="{{ url_for('asistencia') }}">Asistencia</a></li>
     <li class="breadcrumb-item"><a href="{{ url_for('asistencia_seccion', id_seccion=seccion.id_seccion) }}">{{ seccion.curso }}-{{ seccion.grupo }}</a></li>
     <li class="breadcrumb-item active">{{ sesion.inicio }} a {{ sesion.fin }} (hora local)</li>
 </ol>
 
-<div class="row mb-4">
-    <div class="col-md-3"><div class="card text-center"><div class="card-body"><div class="estadistica-grande text-success">{{ sesion.presentes }}</div>Presentes</div></div></div>
-    <div class="col-md-3"><div class="card text-center"><div class="card-body"><div class="estadistica-grande text-warning">{{ sesion.tardanzas }}</div>Tardanzas</div></div></div>
-    <div class="col-md-3"><div class="card text-center"><div class="card-body"><div class="estadistica-grande text-danger">{{ sesion.faltas }}</div>Faltas</div></div></div>
-    <div class="col-md-3 d-flex align-items-center justify-content-center">
+{% set total = sesion.presentes + sesion.tardanzas + sesion.faltas %}
+<div class="rejilla-indicadores">
+    {% for etiqueta, cantidad, color, estado in [('Presentes', sesion.presentes, 'verde', 'presente'), ('Tardanzas', sesion.tardanzas, 'ambar', 'tardanza'), ('Faltas', sesion.faltas, 'rojo', 'falta')] %}
+    {% set parte = (100 * cantidad / total)|round|int if total else 0 %}
+    <article class="card indicador">
+        <div class="indicador-cabecera"><span>{{ etiqueta }}</span>{{ badge(estado) }}</div>
+        <div class="indicador-numero">{{ cantidad }}</div>
+        <div class="indicador-apoyo">{{ parte }}% de {{ total }} registros</div>
+        <div class="progreso" aria-hidden="true"><span class="{{ color }}" style="width: {{ parte }}%"></span></div>
+    </article>
+    {% endfor %}
+    <div class="d-flex align-items-center justify-content-center">
         {% if puede('sesiones_gestionar') and sesion.estado != 'cerrada' %}
         {{ boton_post(url_for('sesion_cerrar', id_seccion=seccion.id_seccion, id_sesion=sesion.id_sesion),
                       'Cerrar sesión', 'btn-danger', 'fa-lock',
@@ -26,7 +33,7 @@
 
 <div class="card mb-4">
     <div class="card-header d-flex justify-content-between align-items-center">
-        <span><i class="fas fa-user-check me-1"></i> Asistencia de cada inscrito</span>
+        <span>Asistencia de cada inscrito</span>
         <a class="btn btn-sm btn-outline-primary" href="{{ url_for('reporte', clave='asistencia-sesion', ejecutar=1, id_sesion=sesion.id_sesion) }}"><i class="fas fa-file-pdf"></i> Ver en PDF</a>
     </div>
     <div class="card-body">

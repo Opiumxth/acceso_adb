@@ -1,43 +1,43 @@
 {% extends "base.html" %}
-{% from "_macros.html" import tabla, badge, boton_post %}
+{% from "_macros.html" import tabla, badge, boton_post, vacio %}
 {% block titulo %}Asistencia {{ seccion.curso }}-{{ seccion.grupo }}{% endblock %}
+{% block encabezado %}{{ seccion.curso }} - {{ seccion.nombre_curso }} (grupo {{ seccion.grupo }}){% endblock %}
 {% block contenido %}
-<h1 class="mt-4">{{ seccion.curso }} - {{ seccion.nombre_curso }} (grupo {{ seccion.grupo }})</h1>
-<ol class="breadcrumb mb-4">
+<ol class="breadcrumb">
     <li class="breadcrumb-item"><a href="{{ url_for('asistencia') }}">Asistencia</a></li>
     <li class="breadcrumb-item active">{{ seccion.periodo }} | {{ seccion.docente }} | {{ seccion.aula }}</li>
 </ol>
 
 <div class="row">
-    <div class="col-xl-7">
+    <div class="col-12">
         <div class="card mb-4">
-            <div class="card-header"><i class="fas fa-user-check me-1"></i> Resumen por estudiante (sesiones cerradas)</div>
+            <div class="card-header">Resumen por estudiante (sesiones cerradas)</div>
             <div class="card-body">
                 {{ tabla(resumen, ['codigo', 'nombre', 'presentes', 'tardanzas', 'faltas', 'pct_asistencia', 'estado_inscripcion'],
-                         badges=('estado_inscripcion',)) }}
+                         badges=('estado_inscripcion',), barras={'pct_asistencia': 'verde'}) }}
             </div>
         </div>
     </div>
-    <div class="col-xl-5">
+    <div class="col-12">
         <div class="card mb-4">
-            <div class="card-header"><i class="fas fa-triangle-exclamation me-1"></i> Alumnos en riesgo o inhabilitados</div>
+            <div class="card-header">Alumnos en riesgo o inhabilitados</div>
             <div class="card-body">
                 {{ tabla(riesgo, ['codigo', 'nombre', 'faltas', 'pct_faltas', 'nivel'], badges=('nivel',),
-                         vacio='Ningún alumno en riesgo.') }}
+                         vacio='Ningún alumno en riesgo.', barras={'pct_faltas': 'rojo'}) }}
             </div>
         </div>
     </div>
 </div>
 
 <div class="card mb-4">
-    <div class="card-header"><i class="fas fa-calendar-days me-1"></i> Sesiones de clase</div>
+    <div class="card-header">Sesiones de clase</div>
     <div class="card-body">
         {% if not sesiones %}
-        <p class="text-muted mb-3">Esta sección aún no tiene sesiones.</p>
+        <div class="mb-3">{{ vacio('Esta sección aún no tiene sesiones.', 'fa-calendar-days') }}</div>
         {% else %}
         <div class="table-responsive mb-3">
-            <table class="table table-sm table-striped table-hover align-middle mb-0">
-                <thead class="table-light">
+            <table class="table table-hover align-middle">
+                <thead>
                 <tr><th>N.º</th><th>Inicio</th><th>Fin</th><th>Estado</th><th>Presentes</th><th>Tardanzas</th><th>Faltas</th><th></th></tr>
                 </thead>
                 <tbody>

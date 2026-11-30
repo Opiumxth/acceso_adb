@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% from "_macros.html" import badge, boton_post %}
+{% from "_macros.html" import badge, boton_post, vacio %}
 {% block titulo %}Personas{% endblock %}
 {% block contenido %}
-<div class="d-flex justify-content-between align-items-center mt-4 mb-3">
-    <h1 class="h3 mb-0">Personas</h1>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <p class="subtitulo m-0">Estudiantes, docentes, visitantes y personal registrados</p>
     {% if puede('personas_editar') %}
     <a class="btn btn-primary" href="{{ url_for('persona_nueva') }}"><i class="fas fa-user-plus"></i> Nueva persona</a>
     {% endif %}
@@ -11,7 +11,7 @@
 
 <form method="get" class="card card-body mb-3">
     <div class="row g-2 align-items-end">
-        <div class="col-md-5">
+        <div class="col-md">
             <label class="form-label small mb-1" for="texto">Código, nombre o DNI</label>
             <input class="form-control" id="texto" name="texto" value="{{ texto }}" maxlength="100">
         </div>
@@ -29,7 +29,7 @@
                 {% for e in estados %}<option value="{{ e }}" {% if e == estado %}selected{% endif %}>{{ e|capitalize }}</option>{% endfor %}
             </select>
         </div>
-        <div class="col-md-2 d-grid d-md-flex gap-2">
+        <div class="col-md-auto d-grid d-md-flex gap-2">
             <button class="btn btn-primary" type="submit"><i class="fas fa-magnifying-glass"></i> Buscar</button>
             <a class="btn btn-outline-secondary" href="{{ url_for('personas') }}">Limpiar</a>
         </div>
@@ -37,14 +37,14 @@
 </form>
 
 <div class="card mb-4">
-    <div class="card-header"><i class="fas fa-users me-1"></i> {{ filas|length }} persona(s)</div>
+    <div class="card-header">{{ filas|length }} persona(s)</div>
     <div class="card-body">
         {% if not filas %}
-        <p class="text-muted mb-0">No hay personas con ese criterio.</p>
+        {{ vacio('No hay personas con ese criterio.', 'fa-users') }}
         {% else %}
         <div class="table-responsive">
-            <table class="table table-sm table-striped table-hover align-middle mb-0">
-                <thead class="table-light">
+            <table class="table table-hover align-middle">
+                <thead>
                 <tr><th>Código</th><th>Nombre</th><th>Tipo</th><th>Estado</th><th>DNI</th><th>Escuela / ciclo / especialidad</th><th>Registro</th>
                     {% if puede('personas_editar') %}<th></th>{% endif %}</tr>
                 </thead>

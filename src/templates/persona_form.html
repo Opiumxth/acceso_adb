@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block titulo %}{% if editar %}Editar persona{% else %}Nueva persona{% endif %}{% endblock %}
+{% block encabezado %}{% if editar %}Editar persona {{ persona.codigo|valor }}{% else %}Nueva persona{% endif %}{% endblock %}
 {% block contenido %}
-<h1 class="mt-4">{% if editar %}Editar persona {{ persona.codigo|valor }}{% else %}Nueva persona{% endif %}</h1>
-<ol class="breadcrumb mb-4">
+<ol class="breadcrumb">
     <li class="breadcrumb-item"><a href="{{ url_for('personas') }}">Personas</a></li>
     <li class="breadcrumb-item active">{% if editar %}Editar{% else %}Nueva{% endif %}</li>
 </ol>

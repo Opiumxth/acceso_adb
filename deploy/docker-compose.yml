@@ -1,0 +1,51 @@
+# Oracle Database Free y el panel en contenedores. Alternativa a instalar el
+# panel con systemd (ver docs/DESPLIEGUE.md). NO PROBADO: no se descargaron las
+# imagenes. NO usar en la computadora donde ya corre el contenedor oracle-xe
+# (ambos quieren el puerto 1521).
+#
+# Desde la raiz del repositorio, con .env creado a partir de .env.ejemplo:
+#   docker compose --env-file .env -f deploy/docker-compose.yml up -d oracle
+#   deploy/cargar_base.sh
+#   docker compose --env-file .env -f deploy/docker-compose.yml up -d --build panel
+
+name: control-acceso
+
+services:
+  oracle:
+    image: gvenzl/oracle-free:23-slim
+    container_name: oracle-free
+    environment:
+      # clave de SYS y SYSTEM; solo se aplica al crear la base por primera vez
+      ORACLE_PASSWORD: ${ORACLE_SYSTEM_PASSWORD:?defina ORACLE_SYSTEM_PASSWORD en .env}
+    volumes:
+      - oracle-datos:/opt/oracle/oradata      # los datos sobreviven al contenedor
+    ports:
+      - "127.0.0.1:1521:1521"                  # nunca abierto a internet
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    restart: unless-stopped
+
+  panel:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    env_file: ../.env
+    environment:
+      # dentro de la red de compose la base se llama "oracle"
+      ORACLE_DSN: oracle:1521/FREEPDB1
+      # el panel no necesita las claves de administracion de la base
+      ORACLE_SYSTEM_PASSWORD: ""
+      ORACLE_OWNER_PASSWORD: ""
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      oracle:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  oracle-datos:
